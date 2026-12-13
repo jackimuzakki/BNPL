@@ -17,17 +17,47 @@ button,input,select{font:inherit;color:inherit}
 .col{max-width:640px;margin:auto;padding:0 16px}
 .hd{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe-area-inset-top)}
 .hd .col{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:10px}
-.ttl{font-weight:800;font-size:17px;letter-spacing:-.01em}
+.ttl{font-weight:800;font-size:15.5px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mon{display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:2px}
 .mon button{border:0;background:none;width:32px;height:32px;border-radius:50%;font-size:18px;color:var(--mute);cursor:pointer}
-.mon span{font-size:13px;font-weight:600;min-width:104px;text-align:center}
+.mon{flex:none}.mon span{font-size:13px;font-weight:600;min-width:66px;text-align:center}
 body[data-t=input] .mon{visibility:hidden}
 section{display:none;padding-top:6px;gap:12px}section.on{display:grid}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
 .lbl{color:var(--mute);font-size:12.5px;font-weight:500}
 h2{font-size:14px;font-weight:700;margin-bottom:12px}
 .big{font-size:clamp(28px,8vw,36px);font-weight:800;letter-spacing:-.03em;line-height:1.15;margin:2px 0 12px}
-.meter{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter{position:relative;height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.pace{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.55}
+.c-ok{color:var(--ok)}.c-warn{color:var(--warn)}.c-bad{color:var(--bad)}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.info div{background:var(--bg);border-radius:10px;padding:9px 11px;font-size:12px;color:var(--mute)}
+.info b{display:block;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.info b.c-ok{color:var(--ok)}.info b.c-bad{color:var(--bad)}
+.alert{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid color-mix(in srgb,var(--bad) 30%,var(--line));background:color-mix(in srgb,var(--bad) 7%,var(--card));border-radius:var(--r);padding:13px 16px;cursor:pointer}
+.alert .ic{width:30px;height:30px;border-radius:50%;background:var(--bad);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.alert b{display:block;font-size:14px}.alert span{font-size:12.5px;color:var(--mute)}
+.alert .go{margin-left:auto;color:var(--mute);font-size:20px}
+.legend{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mute);margin-top:12px}
+.legend i{display:inline-block;width:2px;height:10px;background:var(--ink);opacity:.55}
+.pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin:4px 0 14px}
+.pod button{border:0;background:none;color:inherit;cursor:pointer;display:grid;justify-items:center;gap:2px;padding:0;min-width:0}
+.pod .av{width:52px;height:52px;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--m);margin-bottom:6px}
+.pod .p1 .av{width:66px;height:66px}.pod .p1 .av b{font-size:24px}
+.pod .crown{font-size:18px;line-height:1;margin-bottom:2px}
+.pod .nm{font-weight:700;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .pc{font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+.pod .p1 .pc{font-size:19px}
+.pod .rp{font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.pod .ped{width:100%;margin-top:8px;border-radius:10px 10px 4px 4px;background:color-mix(in srgb,var(--m) 22%,var(--card));color:color-mix(in srgb,var(--m) 70%,var(--ink));display:grid;place-items:center;font-weight:800;font-size:20px}
+.pod .p1 .ped{height:70px}.pod .p2 .ped{height:50px}.pod .p3 .ped{height:36px;font-size:17px}
+.pt{padding:11px 0;border-top:1px solid var(--line)}.pt:first-of-type{border-top:0;padding-top:0}
+.pt .top{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-bottom:7px}
+.pt .top .v{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.pt .bt{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:5px}
+.pt .bt b{font-weight:700}
+button.rk{width:100%;border:0;background:none;text-align:left;cursor:pointer;color:inherit;padding-left:0;padding-right:0}
+.rk .nm small{font-weight:500;color:var(--mute);font-size:12px;margin-left:auto}
 .meter i{display:block;height:100%;background:var(--c,var(--brand));border-radius:99px}
 .stack{display:flex;height:8px;border-radius:99px;overflow:hidden;gap:2px;margin-top:14px}
 .stack i{display:block;min-width:3px}
@@ -199,22 +229,43 @@ function setFoto(n,f){const im=new Image(),u=URL.createObjectURL(f);
   im.onerror=()=>{dlg.close();toast('File bukan gambar yang valid')};im.src=u}
 
 /* ---------- halaman ---------- */
+function paceOf(m){const t=today(),tm=t.slice(0,7),[y,mo]=m.split('-').map(Number),dim=new Date(y,mo,0).getDate();
+  if(m<tm)return{f:1,day:dim,dim,cur:false};if(m>tm)return{f:0,day:0,dim,cur:false};
+  const d=+t.slice(8);return{f:d/dim,day:d,dim,cur:true}}
+function tone(p,f){if(p===null||!f)return '';const r=p/f;return r>=1?'c-ok':r>=.7?'c-warn':'c-bad'}
+const mark=()=>'';
 function overview(){
   const el=$('#overview');if(!loaded){el.innerHTML='<div class="card lbl">Memuat data…</div>';return}
-  const a=agg(month),L=listFor(month,a),[y,m]=month.split('-').map(Number);
+  const a=agg(month),L=listFor(month,a),[y,m]=month.split('-').map(Number),P=paceOf(month);
   const tt=L.reduce((s,x)=>s+x.t,0),pct=tt?a.total/tt:null;
-  const ps={};PRO.forEach(x=>{if(x.a)ps[x.p]=0});Object.keys(a.partner).forEach(p=>ps[p]=a.partner[p]);
-  const PL=Object.entries(ps).sort((x,y)=>y[1]-x[1]);
-  const stack=PL.map(([p,v])=>`<i style="flex:${v||0.001};background:${pcol(p)}"></i>`).join('');
-  const prt=PL.map(([p,v])=>`<li class="ln"><span class="dot" style="--c:${pcol(p)}"></span><span class="nm">${esc(p)}</span><span class="v">${sh(v)}</span><span class="p">${a.total?pc(v/a.total):'0%'}</span></li>`).join('');
-  const R=[...L].sort((x,y)=>(y.pct??-1)-(x.pct??-1));
-  const rk=R.map((x,i)=>`<li class="rk"><span class="n">${i+1}</span><span class="nm"><span class="dot" style="--c:${pcol(x.p)}"></span>${esc(x.n)}</span><span class="pct">${x.pct===null?'–':pc(x.pct)}</span><div class="meter" style="--c:${pcol(x.p)}"><i style="width:${Math.min(100,(x.pct||0)*100)}%"></i></div></li>`).join('');
-  el.innerHTML=`<div class="card"><span class="lbl">Total penjualan ${BL[m-1]} ${y}</span><div class="big">${rp(a.total)}</div>
-    <div class="meter"><i style="width:${Math.min(100,(pct||0)*100)}%"></i></div>
-    <div class="sub"><span>${pct===null?'Target belum diatur':pc(pct)+' dari target'}</span><span>${tt?rp(tt):''}</span></div>
-    <div class="stack">${stack}</div></div>
+  // partner + target partner
+  const ps={};L.forEach(x=>{const o=ps[x.p]=ps[x.p]||{v:0,t:0};o.t+=x.t});Object.keys(a.partner).forEach(p=>{(ps[p]=ps[p]||{v:0,t:0}).v=a.partner[p]});
+  const PL=Object.entries(ps).sort((x,y)=>y[1].v-x[1].v);
+  const stack=PL.map(([p,o])=>`<i style="flex:${o.v||0.001};background:${pcol(p)}"></i>`).join('');
+  const prt=PL.map(([p,o])=>{const q=o.t?o.v/o.t:null;return `<li class="pt"><div class="top"><span class="dot" style="--c:${pcol(p)}"></span>${esc(p)}<span class="v">${sh(o.v)}</span></div>
+    <div class="meter" style="--c:${pcol(p)}"><i style="width:${Math.min(100,(q||0)*100)}%"></i>${mark(P.f)}</div>
+    <div class="bt"><span><b class="${tone(q,P.f)}">${q===null?'–':pc(q)}</b> dari target ${o.t?sh(o.t):'–'}</span><span>${a.total?pc(o.v/a.total)+' porsi':''}</span></div></li>`}).join('');
+  // peringkat
+  const R=[...L].sort((x,y)=>(y.pct??-1)-(x.pct??-1)||y.v-x.v);
+  const MED=['#E2AC2B','#9AA7AD','#C47A45'];
+  const pod=R.length>=3?`<div class="pod">${[1,0,2].map(i=>{const x=R[i],c=pcol(x.p);return `<button type="button" class="p${i+1}" data-go="${esc(x.n)}" style="--m:${MED[i]}">${i===0?'<span class="crown">👑</span>':''}<span class="av" style="--c:${c}"><b>${esc(x.n[0])}</b>${srcOf(x.n)?`<img src="${esc(srcOf(x.n))}" alt="" onerror="this.remove()">`:''}</span><span class="nm">${esc(x.n)}</span><span class="pc ${tone(x.pct,P.f)}">${x.pct===null?'–':pc(x.pct)}</span><span class="rp">${sh(x.v)}</span><span class="ped">${i+1}</span></button>`}).join('')}</div>`:'';
+  const off=pod?3:0;
+  const rk=R.slice(off).map((x,j)=>{const i=j+off;return `<li><button type="button" class="rk" data-go="${esc(x.n)}"><span class="n">${i+1}</span><span class="nm"><span class="dot" style="--c:${pcol(x.p)}"></span>${esc(x.n)}<small>${sh(x.v)}</small></span><span class="pct ${tone(x.pct,P.f)}">${x.pct===null?'–':pc(x.pct)}</span><div class="meter" style="--c:${pcol(x.p)}"><i style="width:${Math.min(100,(x.pct||0)*100)}%"></i></div></button></li>`}).join('');
+  // info waktu dan kebutuhan
+  let info='';
+  if(P.cur&&tt){const left=P.dim-P.day,need=Math.max(0,tt-a.total),proj=a.total/P.day*P.dim;
+    info=`<div class="info"><div>Hari ke-${P.day} dari ${P.dim}<b>Sisa ${left} hari</b></div><div>Proyeksi akhir bulan<b class="${proj>=tt?'c-ok':'c-bad'}">${sh(proj)}</b></div><div style="grid-column:1/3">${need?'Butuh per hari untuk capai target':'Target toko sudah tercapai'}<b>${need?rp(need/Math.max(1,left))+' / hari':'Lebih '+rp(a.total-tt)}</b></div></div>`}
+  // peringatan tanpa sales
+  let alert='';
+  if(P.cur){const LS=lastMap(),t=today();
+    const idle=L.filter(x=>PM[x.n].a).map(x=>({n:x.n,g:LS[x.n]?gap(LS[x.n],t):null})).filter(x=>x.g===null||x.g>=3).sort((p,q)=>(q.g??1e9)-(p.g??1e9));
+    if(idle.length)alert=`<button type="button" class="alert" data-idle><span class="ic">!</span><span><b>${idle.length} promotor belum ada sales 3+ hari</b><span>${idle.map(x=>esc(x.n)+' '+(x.g===null?'(belum pernah)':'('+x.g+' hari)')).join(', ')}</span></span><span class="go">›</span></button>`}
+  el.innerHTML=`${alert}<div class="card"><span class="lbl">Total penjualan ${BL[m-1]} ${y}</span><div class="big">${rp(a.total)}</div>
+    <div class="meter"><i style="width:${Math.min(100,(pct||0)*100)}%"></i>${mark(P.f)}</div>
+    <div class="sub"><span class="${tone(pct,P.f)}" style="font-weight:700">${pct===null?'Target belum diatur':pc(pct)+' dari target'}</span><span>${tt?rp(tt):''}</span></div>
+    ${info}<div class="stack">${stack}</div></div>
   <div class="card"><h2>Partner</h2><ul>${prt||'<li class="lbl">Belum ada data</li>'}</ul></div>
-  <div class="card"><h2>Peringkat promotor</h2><ul>${rk||'<li class="lbl">Belum ada promotor</li>'}</ul></div>`}
+  <div class="card"><h2>Peringkat promotor</h2>${pod}<ul>${rk||(pod?'':'<li class="lbl">Belum ada promotor</li>')}</ul></div>`}
 
 function promotor(){
   const el=$('#promotor');if(!loaded){el.innerHTML='<div class="card lbl">Memuat data…</div>';return}
@@ -226,7 +277,7 @@ function promotor(){
     if(x.g===null){cls='bad';txt='Belum pernah ada sales'}
     else{cls=x.g<=1?'ok':x.g<=3?'warn':'bad';txt=x.g===0?'Ada sales hari ini':x.g+' hari tanpa sales';sub.push('Terakhir sales '+fmtD(LS[x.n]))}
     const ed=emptyDays(x.n,month);if(ed!==null)sub.push(ed+' hari kosong bulan ini');
-    return `<article class="card pr" style="--c:${c}">${ava(x.n,c)}<div class="mn"><b>${esc(x.n)}${PM[x.n].a?'':' <span class="lbl">(nonaktif)</span>'}</b><span class="lbl">${esc(x.p)}</span></div><div class="pc">${x.pct===null?'–':pc(x.pct)}</div>
+    return `<article class="card pr" data-n="${esc(x.n)}" style="--c:${c}">${ava(x.n,c)}<div class="mn"><b>${esc(x.n)}${PM[x.n].a?'':' <span class="lbl">(nonaktif)</span>'}</b><span class="lbl">${esc(x.p)}</span></div><div class="pc">${x.pct===null?'–':pc(x.pct)}</div>
       <div class="meter"><i style="width:${Math.min(100,(x.pct||0)*100)}%"></i></div>
       <div class="amt"><span>${x.t?rp(x.v)+' dari '+rp(x.t):rp(x.v)+' · target belum diatur'}</span>${x.t?`<span class="${rest<=0?'ok':''}">${rest>0?'Sisa '+sh(rest):'Lebih '+sh(-rest)}</span>`:''}</div>
       <div class="st"><span class="pill ${cls}">${txt}</span><span class="lbl">${esc(sub.join(' · '))}</span></div></article>`}).join('');
@@ -256,7 +307,7 @@ function admin(){
   if(!parts.length){$('#ap').value='__new'}}
 
 function render(force){
-  $('#ml').textContent=BL[+month.slice(5)-1]+' '+month.slice(0,4);
+  $('#ml').textContent=BS[+month.slice(5)-1]+' '+month.slice(0,4);
   overview();promotor();inputSec();
   if(force||!$('#admin').contains(document.activeElement))admin()}
 
@@ -312,6 +363,11 @@ $('#csv').onclick=()=>{const L=['Partner,Tanggal,SA,Sales Today',...rows.map(r=>
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\n')],{type:'text/csv'}));a.download='daily-sales.csv';a.click()};
 
 /* ---------- navigasi ---------- */
+function go(t){$(`.nav button[data-t=${t}]`).click()}
+$('#overview').addEventListener('click',e=>{
+  if(e.target.closest('[data-idle]')){sortBy='idle';promotor();go('promotor');return}
+  const r=e.target.closest('[data-go]');if(!r)return;sortBy='pct';promotor();go('promotor');
+  const c=$(`#promotor [data-n="${CSS.escape(r.dataset.go)}"]`);if(c)c.scrollIntoView({block:'center'})});
 $('#promotor').addEventListener('click',e=>{
   const b=e.target.closest('[data-av]');if(b){openAv(b.dataset.av);return}
   const c=e.target.closest('[data-s]');if(c){sortBy=c.dataset.s;promotor()}});
