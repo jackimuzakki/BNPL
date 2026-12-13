@@ -46,14 +46,6 @@ ul{list-style:none;padding:0}
 .rk .nm{font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px}
 .rk .pct{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 .rk .meter{grid-column:2/4}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.tile{background:var(--bg);border-radius:10px;padding:9px 11px;font-size:12px;color:var(--mute)}
-.tile b{display:block;font-size:14px;color:var(--ink)}
-.bars{display:flex;align-items:flex-end;gap:2px;height:120px}
-.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
-.bar i{width:100%;background:var(--brand);border-radius:3px 3px 0 0;min-height:2px;opacity:.6}
-.bar.mx i{opacity:1}
-.bar span{font-size:9.5px;color:var(--mute);margin-top:4px;height:12px}
 .chips{display:flex;gap:6px}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:600;color:var(--mute);cursor:pointer}
 .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -217,18 +209,12 @@ function overview(){
   const prt=PL.map(([p,v])=>`<li class="ln"><span class="dot" style="--c:${pcol(p)}"></span><span class="nm">${esc(p)}</span><span class="v">${sh(v)}</span><span class="p">${a.total?pc(v/a.total):'0%'}</span></li>`).join('');
   const R=[...L].sort((x,y)=>(y.pct??-1)-(x.pct??-1));
   const rk=R.map((x,i)=>`<li class="rk"><span class="n">${i+1}</span><span class="nm"><span class="dot" style="--c:${pcol(x.p)}"></span>${esc(x.n)}</span><span class="pct">${x.pct===null?'–':pc(x.pct)}</span><div class="meter" style="--c:${pcol(x.p)}"><i style="width:${Math.min(100,(x.pct||0)*100)}%"></i></div></li>`).join('');
-  const withT=R.filter(x=>x.pct!==null),byV=[...R].sort((x,y)=>y.v-x.v);
-  const tiles=R.length?`<div class="tiles">${withT.length?`<div class="tile">% tertinggi<b>${esc(withT[0].n)} ${pc(withT[0].pct)}</b></div><div class="tile">% terendah<b>${esc(withT[withT.length-1].n)} ${pc(withT[withT.length-1].pct)}</b></div>`:''}<div class="tile">Nilai tertinggi<b>${esc(byV[0].n)} ${sh(byV[0].v)}</b></div><div class="tile">Nilai terendah<b>${esc(byV[byV.length-1].n)} ${sh(byV[byV.length-1].v)}</b></div></div>`:'';
-  const dim=new Date(y,m,0).getDate(),now=today(),last=month===now.slice(0,7)?+now.slice(8):dim;
-  const mx=Math.max(0,...Object.values(a.day));let bars='';
-  for(let d=1;d<=last;d++){const v=a.day[d]||0;bars+=`<div class="bar${v&&v===mx?' mx':''}" title="Tgl ${d}: ${rp(v)}"><i style="height:${mx?v/mx*100:0}%"></i><span>${d%5===0||d===1?d:''}</span></div>`}
   el.innerHTML=`<div class="card"><span class="lbl">Total penjualan ${BL[m-1]} ${y}</span><div class="big">${rp(a.total)}</div>
     <div class="meter"><i style="width:${Math.min(100,(pct||0)*100)}%"></i></div>
     <div class="sub"><span>${pct===null?'Target belum diatur':pc(pct)+' dari target'}</span><span>${tt?rp(tt):''}</span></div>
     <div class="stack">${stack}</div></div>
   <div class="card"><h2>Partner</h2><ul>${prt||'<li class="lbl">Belum ada data</li>'}</ul></div>
-  <div class="card"><h2>Peringkat promotor</h2><ul>${rk||'<li class="lbl">Belum ada promotor</li>'}</ul>${tiles}</div>
-  <div class="card"><h2>Penjualan per hari</h2><div class="bars">${bars}</div><p class="lbl" style="margin-top:8px">${mx?'Hari tertinggi: '+rp(mx):'Belum ada data bulan ini'}</p></div>`}
+  <div class="card"><h2>Peringkat promotor</h2><ul>${rk||'<li class="lbl">Belum ada promotor</li>'}</ul></div>`}
 
 function promotor(){
   const el=$('#promotor');if(!loaded){el.innerHTML='<div class="card lbl">Memuat data…</div>';return}
