@@ -152,6 +152,13 @@ main.in section.on>*:nth-child(3){animation-delay:.12s}
 main.in section.on>*:nth-child(4){animation-delay:.18s}
 @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 #login .box{animation:up .45s cubic-bezier(.2,.7,.3,1) both}
+#ld{display:none;padding-top:6px}#ld.on{display:block}
+#ld .card{display:grid;gap:12px}
+#ld .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#ld .top b{display:block;font-size:14px}
+#ld .pct{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--brand)}
+#ld .meter{height:8px}#ld .meter i{transition:width .2s linear}
+#ld.err .pct,#ld.err .meter{display:none}#ld.err #ldh{color:var(--bad)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.sk i,section.on,main.in section.on>*,#login .box{animation:none!important}}
 </style>
 </head>
@@ -170,6 +177,7 @@ main.in section.on>*:nth-child(4){animation-delay:.18s}
 </div></header>
 
 <main class="col">
+  <div id="ld" role="status" aria-live="polite"><div class="card"><div class="top"><span><b id="ldh">Memuat data</b><span class="lbl" id="ldt">Mohon tunggu sebentar</span></span><span class="pct" id="ldp">0%</span></div><div class="meter"><i id="ldb" style="width:0%"></i></div><button class="btn ghost" id="ldr" type="button" hidden>Coba lagi</button></div></div>
   <section id="overview" class="on"></section>
   <section id="promotor"></section>
   <section id="input">
@@ -233,13 +241,14 @@ function setData(j){
   TG={};(j.targets||[]).forEach(x=>{(TG[x.n]=TG[x.n]||{})[x.m]=+x.t||0});
   PH=j.photos||{};rows=(j.rows||[]).filter(r=>PM[r.sa]);USERS=j.users||[];
   if(j.me&&AUTH){AUTH.n=j.me.n;AUTH.r=j.me.role;saveAuth();applyRole()}}
-if(AUTH){try{const c=JSON.parse(localStorage.getItem(CK));if(c&&c.promotors){setData(c);loaded=true}}catch(e){}}
 
 const OLD='Server belum diperbarui. Pasang Code.gs terbaru di Apps Script.';
-async function pull(){if(!AUTH)return;
-  try{const j=await post({action:'data'});
+async function pull(){if(!AUTH)return;const first=!loaded;if(first)ldStart();
+  try{const j=await post({action:'data'});if(first)await ldDone();
     setData(j);loaded=true;try{localStorage.setItem(CK,JSON.stringify(j))}catch(e){}render()}
-  catch(e){if(AUTH)toast(e.message==='aksi tidak dikenal'?OLD:'Gagal memuat data')}}
+  catch(e){if(!AUTH)return;const m=e.message==='aksi tidak dikenal'?OLD:'Cek koneksi internet, lalu coba lagi.';
+    if(first)ldFail(m);else toast('Gagal memuat data')}}
+$('#ldr').onclick=()=>pull();
 async function post(o){
   let j;busy(1);
   try{const r=await fetch(SHEET_URL,{method:'POST',body:JSON.stringify({...o,token:AUTH&&AUTH.t})});j=await r.json()}finally{busy(-1)}
@@ -289,6 +298,20 @@ const SK_PR=[1,2,3].map(()=>`<div class="card sk" style="display:grid;gap:12px">
 const SK_LS=[1,2,3,4].map(()=>`<li class="ln sk"><div class="col2">${bar('40%',14)}${bar('55%')}</div>${bar('70px',14)}</li>`).join('');
 let busyN=0;function busy(d){busyN=Math.max(0,busyN+d);$('#busy').classList.toggle('on',busyN>0)}
 let wasLoaded=false;function revealIfFirst(){if(loaded&&!wasLoaded){wasLoaded=true;const m=$('main');m.classList.remove('in');void m.offsetWidth;m.classList.add('in');setTimeout(()=>m.classList.remove('in'),900)}if(!loaded)wasLoaded=false}
+
+/* persentase loading: perkiraan dari rata-rata lama loading sebelumnya, 100% hanya saat data benar-benar tiba */
+const LK='digimap_ld_ms';let LD=null;
+function ldSet(p){$('#ldp').textContent=Math.floor(p)+'%';$('#ldb').style.width=p+'%'}
+function ldStart(){ldStop();let est=3500;try{est=Math.min(20000,Math.max(800,+localStorage.getItem(LK)||3500))}catch(e){}
+  const t0=performance.now(),el=$('#ld');el.classList.remove('err');el.classList.add('on');
+  $('#ldh').textContent='Memuat data';$('#ldt').textContent='Mohon tunggu sebentar';$('#ldr').hidden=true;ldSet(0);
+  LD={t0,h:setInterval(()=>ldSet(95*(1-Math.exp(-2.2*(performance.now()-t0)/est))),100)}}
+function ldStop(){if(LD){clearInterval(LD.h);LD=null}$('#ld').classList.remove('on','err')}
+function ldDone(){if(!LD)return Promise.resolve();clearInterval(LD.h);const dt=performance.now()-LD.t0;LD=null;
+  try{const o=+localStorage.getItem(LK);localStorage.setItem(LK,Math.round(o?o*.6+dt*.4:dt))}catch(e){}
+  ldSet(100);return new Promise(r=>setTimeout(()=>{$('#ld').classList.remove('on');r()},300))}
+function ldFail(msg){if(!LD)return;clearInterval(LD.h);LD=null;const el=$('#ld');el.classList.add('err');
+  $('#ldh').textContent='Gagal memuat data';$('#ldt').textContent=msg;$('#ldr').hidden=false}
 
 /* ---------- halaman ---------- */
 function paceOf(m){const t=today(),tm=t.slice(0,7),[y,mo]=m.split('-').map(Number),dim=new Date(y,mo,0).getDate();
@@ -471,7 +494,7 @@ $('#mp').onclick=()=>step(-1);$('#mn').onclick=()=>step(1);
 /* ---------- login ---------- */
 function signOut(msg){
   AUTH=null;saveAuth();try{localStorage.removeItem(CK)}catch(e){}
-  rows=[];PRO=[];PM={};TG={};PH={};USERS=[];loaded=false;
+  rows=[];PRO=[];PM={};TG={};PH={};USERS=[];loaded=false;ldStop();
   dlg.open&&dlg.close();render(true);
   document.body.classList.add('out');$('#le').textContent=msg||'';$('#lp').value='';
   setTimeout(()=>($('#ln').value?$('#lp'):$('#ln')).focus(),50)}
@@ -485,7 +508,7 @@ $('#lf').onsubmit=async e=>{e.preventDefault();
   catch(err){le.textContent='Tidak bisa terhubung. Cek internet lalu coba lagi.'}
   finally{b.disabled=false;b.textContent='Masuk';busy(-1)}};
 
-if(AUTH)enter();else signOut();
+if(AUTH){try{const c=JSON.parse(localStorage.getItem(CK));if(c&&c.promotors){setData(c);loaded=true}}catch(e){}enter()}else signOut();
 </script>
 </body>
 </html>
