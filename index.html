@@ -133,10 +133,30 @@ body.out .hd,body.out main,body.out .nav{visibility:hidden}
 .me .nm{flex:1;min-width:0;font-weight:700;font-size:15px}
 .me .nm small{display:block;font-weight:500;color:var(--mute);font-size:12.5px}
 .x.b{color:var(--brand)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.sk i{display:block;height:12px;border-radius:7px;background:linear-gradient(90deg,var(--line) 30%,color-mix(in srgb,var(--line) 35%,var(--card)) 50%,var(--line) 70%);background-size:300% 100%;animation:shim 1.3s ease-in-out infinite}
+.sk .ci{border-radius:50%;flex:none}
+.sk .row{display:flex;align-items:center;gap:12px}
+.sk .col2{display:grid;gap:8px;flex:1}
+@keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
+#busy{position:fixed;top:0;left:0;right:0;height:3px;z-index:40;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .25s}
+#busy.on{opacity:1}
+#busy::before{content:"";position:absolute;top:0;bottom:0;width:40%;border-radius:99px;background:linear-gradient(90deg,transparent,var(--brand),transparent);animation:slide 1.1s ease-in-out infinite}
+@keyframes slide{from{left:-40%}to{left:100%}}
+.spin{display:inline-block;width:16px;height:16px;border:2.2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes rot{to{transform:rotate(360deg)}}
+section.on{animation:fade .22s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+main.in section.on>*{animation:up .4s cubic-bezier(.2,.7,.3,1) both}
+main.in section.on>*:nth-child(2){animation-delay:.06s}
+main.in section.on>*:nth-child(3){animation-delay:.12s}
+main.in section.on>*:nth-child(4){animation-delay:.18s}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#login .box{animation:up .45s cubic-bezier(.2,.7,.3,1) both}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.sk i,section.on,main.in section.on>*,#login .box{animation:none!important}}
 </style>
 </head>
 <body data-t="overview" class="out">
+<div id="busy" aria-hidden="true"></div>
 <div id="login"><form class="box" id="lf" autocomplete="on">
   <div class="lg"><img src="logo.svg" alt=""><span class="lbl">Digimap</span><h1>Promotor Portal</h1><p class="lbl">Masuk dengan nama dan PIN dari admin</p></div>
   <label class="fld">Nama<input type="text" id="ln" autocomplete="username" autocapitalize="words" spellcheck="false" required></label>
@@ -221,7 +241,8 @@ async function pull(){if(!AUTH)return;
     setData(j);loaded=true;try{localStorage.setItem(CK,JSON.stringify(j))}catch(e){}render()}
   catch(e){if(AUTH)toast(e.message==='aksi tidak dikenal'?OLD:'Gagal memuat data')}}
 async function post(o){
-  const r=await fetch(SHEET_URL,{method:'POST',body:JSON.stringify({...o,token:AUTH&&AUTH.t})}),j=await r.json();
+  let j;busy(1);
+  try{const r=await fetch(SHEET_URL,{method:'POST',body:JSON.stringify({...o,token:AUTH&&AUTH.t})});j=await r.json()}finally{busy(-1)}
   if(!j.ok){if(j.error==='SESI'){signOut('Sesi berakhir. Silakan masuk lagi.');throw new Error('Sesi berakhir')}throw new Error(j.error||'Gagal')}
   return j}
 function sync(task,fail){pending++;q=q.then(task).catch(()=>fail&&fail()).then(()=>{pending--;if(!pending)pull()})}
@@ -259,6 +280,16 @@ function setFoto(n,f){const im=new Image(),u=URL.createObjectURL(f);
     putFoto(n,d);toast('Foto '+n+' diperbarui')};
   im.onerror=()=>{dlg.close();toast('File bukan gambar yang valid')};im.src=u}
 
+/* ---------- loading ---------- */
+const bar=(w,h=12,x='')=>`<i style="width:${w};height:${h}px;${x}"></i>`;
+const SK_OV=`<div class="card sk">${bar('38%')}${bar('68%',30,'margin:12px 0 16px')}${bar('100%',6)}<div class="info">${bar('100%',46,'border-radius:10px')}${bar('100%',46,'border-radius:10px')}</div></div>
+<div class="card sk" style="display:grid;gap:16px">${bar('26%',14)}${[1,2,3].map(()=>`<div style="display:grid;gap:8px">${bar('100%')}${bar('100%',6)}</div>`).join('')}</div>
+<div class="card sk" style="display:grid;gap:14px">${bar('40%',14)}<div class="row" style="justify-content:space-around;align-items:flex-end">${bar('52px',52,'border-radius:50%')}${bar('66px',66,'border-radius:50%')}${bar('52px',52,'border-radius:50%')}</div>${bar('100%',8)}${bar('100%',8)}</div>`;
+const SK_PR=[1,2,3].map(()=>`<div class="card sk" style="display:grid;gap:12px"><div class="row">${bar('44px',44,'border-radius:50%')}<div class="col2">${bar('45%',14)}${bar('30%')}</div>${bar('48px',20)}</div>${bar('100%',6)}${bar('70%')}</div>`).join('');
+const SK_LS=[1,2,3,4].map(()=>`<li class="ln sk"><div class="col2">${bar('40%',14)}${bar('55%')}</div>${bar('70px',14)}</li>`).join('');
+let busyN=0;function busy(d){busyN=Math.max(0,busyN+d);$('#busy').classList.toggle('on',busyN>0)}
+let wasLoaded=false;function revealIfFirst(){if(loaded&&!wasLoaded){wasLoaded=true;const m=$('main');m.classList.remove('in');void m.offsetWidth;m.classList.add('in');setTimeout(()=>m.classList.remove('in'),900)}if(!loaded)wasLoaded=false}
+
 /* ---------- halaman ---------- */
 function paceOf(m){const t=today(),tm=t.slice(0,7),[y,mo]=m.split('-').map(Number),dim=new Date(y,mo,0).getDate();
   if(m<tm)return{f:1,day:dim,dim,cur:false};if(m>tm)return{f:0,day:0,dim,cur:false};
@@ -266,7 +297,7 @@ function paceOf(m){const t=today(),tm=t.slice(0,7),[y,mo]=m.split('-').map(Numbe
 function tone(p,f){if(p===null||!f)return '';const r=p/f;return r>=1?'c-ok':r>=.7?'c-warn':'c-bad'}
 const mark=()=>'';
 function overview(){
-  const el=$('#overview');if(!loaded){el.innerHTML='<div class="card lbl">Memuat data…</div>';return}
+  const el=$('#overview');if(!loaded){el.innerHTML=SK_OV;return}
   const a=agg(month),L=listFor(month,a),[y,m]=month.split('-').map(Number),P=paceOf(month);
   const tt=L.reduce((s,x)=>s+x.t,0),pct=tt?a.total/tt:null;
   // partner + target partner
@@ -299,7 +330,7 @@ function overview(){
   <div class="card"><h2>Peringkat promotor</h2>${pod}<ul>${rk||(pod?'':'<li class="lbl">Belum ada promotor</li>')}</ul></div>`}
 
 function promotor(){
-  const el=$('#promotor');if(!loaded){el.innerHTML='<div class="card lbl">Memuat data…</div>';return}
+  const el=$('#promotor');if(!loaded){el.innerHTML=`<div class="chips sk">${bar('96px',30,'border-radius:99px')}${bar('128px',30,'border-radius:99px')}</div>${SK_PR}`;return}
   const a=agg(month),LS=lastMap(),t=today();
   const L=listFor(month,a).map(x=>({...x,g:LS[x.n]?gap(LS[x.n],t):null}));
   L.sort(sortBy==='idle'?(x,y)=>(y.g===null?1e9:y.g)-(x.g===null?1e9:x.g):(x,y)=>(y.pct??-1)-(x.pct??-1));
@@ -319,6 +350,7 @@ function inputSec(){
   if($('#fs').dataset.k!==opts){const cur=$('#fs').value;$('#fs').innerHTML=opts;$('#fs').dataset.k=opts;if(cur&&PM[cur]&&PM[cur].a)$('#fs').value=cur}
   const n=s=>+String(s).replace(/\D/g,'')||0;
   const r=[...rows].sort((a,b)=>b.d.localeCompare(a.d)||n(b.id)-n(a.id)).slice(0,20);
+  if(!loaded){$('#rc').innerHTML=SK_LS;return}
   $('#rc').innerHTML=r.map(x=>`<li class="ln"><span class="nm">${esc(x.sa)}<small>${fmtD(x.d)} · ${esc(PM[x.sa].p)}</small></span><span class="v">${rp(x.amt)}</span><button class="x" data-id="${esc(x.id)}" aria-label="Hapus input ${esc(x.sa)}">Hapus</button></li>`).join('')||'<li class="lbl">Belum ada input.</li>'}
 
 const IC_ADM='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Admin';
@@ -341,7 +373,7 @@ function admin(){
     <input type="text" id="apn" placeholder="Nama partner baru" maxlength="30" ${parts.length?'hidden':''}>
     <input type="text" id="at" inputmode="numeric" placeholder="Target ${BL[m-1]} (opsional)">
     <button class="btn" type="submit">Tambah promotor</button></form></div>
-  <div class="card"><h2>Akun pengguna</h2><p class="lbl" style="margin-bottom:10px">Hanya nama di daftar ini yang bisa masuk ke web.</p><ul>${us||'<li class="lbl">Memuat…</li>'}</ul></div>
+  <div class="card"><h2>Akun pengguna</h2><p class="lbl" style="margin-bottom:10px">Hanya nama di daftar ini yang bisa masuk ke web.</p><ul>${us||SK_LS}</ul></div>
   <div class="card"><h2>Tambah akun</h2><form id="uf" class="stk" autocomplete="off">
     <input type="text" id="un" placeholder="Nama login" maxlength="24" autocapitalize="words" spellcheck="false" required>
     <input type="text" id="up" inputmode="numeric" placeholder="PIN (4–12 angka)" maxlength="12" autocomplete="off" required>
@@ -351,7 +383,7 @@ function admin(){
 
 function render(force){
   $('#ml').textContent=BS[+month.slice(5)-1]+' '+month.slice(0,4);
-  overview();promotor();inputSec();
+  overview();promotor();inputSec();revealIfFirst();
   if(force||!$('#admin').contains(document.activeElement))admin()}
 
 /* ---------- aksi admin ---------- */
@@ -446,12 +478,12 @@ function signOut(msg){
 function enter(){
   document.body.classList.remove('out');applyRole();go('overview');render(true);pull()}
 $('#lf').onsubmit=async e=>{e.preventDefault();
-  const b=e.target.querySelector('button'),le=$('#le');b.disabled=true;le.textContent='';b.textContent='Memeriksa…';
+  const b=e.target.querySelector('button'),le=$('#le');b.disabled=true;le.textContent='';b.innerHTML='<span class="spin"></span>Memeriksa…';busy(1);
   try{const r=await fetch(SHEET_URL,{method:'POST',body:JSON.stringify({action:'login',name:$('#ln').value,pin:$('#lp').value})}),j=await r.json();
     if(!j.ok){le.textContent=j.error==='aksi tidak dikenal'?OLD:j.error;$('#lp').value='';$('#lp').focus();return}
     AUTH={t:j.token,n:j.me.n,r:j.me.role};saveAuth();$('#lp').value='';enter()}
   catch(err){le.textContent='Tidak bisa terhubung. Cek internet lalu coba lagi.'}
-  finally{b.disabled=false;b.textContent='Masuk'}};
+  finally{b.disabled=false;b.textContent='Masuk';busy(-1)}};
 
 if(AUTH)enter();else signOut();
 </script>
