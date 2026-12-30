@@ -234,6 +234,12 @@ dialog.sheet[open]{animation:sheetUp .26s cubic-bezier(.2,.7,.3,1)}
 .pm-det b{display:block;color:var(--ink);font-size:13.5px;font-variant-numeric:tabular-nums}
 .pm-row .chev2{width:14px;height:14px;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s;flex:none;margin-left:-4px}
 .pm.open .chev2{transform:rotate(180deg)}
+.cap{position:relative;height:24px;border-radius:99px;background:color-mix(in srgb,var(--line) 75%,var(--bg));overflow:hidden}
+.cap i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--c,var(--brand));min-width:56px;max-width:100%;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;color:#fff;font-size:12px;font-weight:700;font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:.01em;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.cap.br i{background:var(--brand)}
+@media(prefers-color-scheme:dark){.cap.br i{color:#06201F}}
+.cap.na{display:flex;align-items:center;padding-left:12px;font-size:12px;font-weight:600;color:var(--mute)}
+.pt .cap{margin:2px 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}dialog.sheet[open]{animation:none!important}.sk i,section.on,main.in section.on>*,#login .box{animation:none!important}}
 </style>
 </head>
@@ -290,7 +296,7 @@ const SHEET_URL='https://script.google.com/macros/s/AKfycbzP10pDfToTz-FidLdjbFdT
 const FIX={'Home Credit Indonesia':'#D9485B','Indodana':'#2F6FDE','Akulaku':'#E8821A','Kredivo':'#7B4FD1'};
 const PAL=['#0E8A7D','#B45309','#4D7C0F','#BE185D','#0369A1','#7C3AED'];
 /* logo partner; k = penyesuaian ukuran supaya bobot visual tiap logo seimbang */
-const LOGO={'Home Credit Indonesia':{f:'partner/homecredit.png',k:1.3},'Kredivo':{f:'partner/kredivo.png',k:1.25},'Indodana':{f:'partner/indodana.png',k:.82},'Akulaku':{f:'partner/akulaku.png',k:1}};
+const LOGO={'Telkomsel':{f:'partner/telkomsel.png',k:.8},'Home Credit Indonesia':{f:'partner/homecredit.png',k:1.3},'Kredivo':{f:'partner/kredivo.png',k:1.25},'Indodana':{f:'partner/indodana.png',k:.82},'Akulaku':{f:'partner/akulaku.png',k:1}};
 const plogo=(p,h,w)=>{const L=LOGO[p];return L?`<span class="plg" style="--h:${(h*L.k).toFixed(1)}px;--w:${w}px"><img src="${L.f}" alt="${esc(p)}" title="${esc(p)}"></span>`:''};
 const pcol=p=>FIX[p]||PAL[[...p].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length];
 const BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -397,6 +403,7 @@ function paceOf(m){const t=today(),tm=t.slice(0,7),[y,mo]=m.split('-').map(Numbe
   const d=+t.slice(8);return{f:d/dim,day:d,dim,cur:true}}
 function tone(p,f){if(p===null||!f)return '';const r=p/f;return r>=1?'c-ok':r>=.7?'c-warn':'c-bad'}
 const mark=()=>'';
+const capsule=(q,c,k='')=>q===null?'<div class="cap na">Target belum diatur</div>':`<div class="cap ${k}" style="--c:${c}"><i style="width:${Math.min(100,q*100).toFixed(1)}%">${pc(q)}</i></div>`;
 function overview(){
   const el=$('#overview');if(!loaded){el.innerHTML=SK_OV;return}
   const a=agg(month),L=listFor(month,a),[y,m]=month.split('-').map(Number),P=paceOf(month);
@@ -406,8 +413,8 @@ function overview(){
   const PL=Object.entries(ps).sort((x,y)=>y[1].v-x[1].v);
   const stack=PL.map(([p,o])=>`<i style="flex:${o.v||0.001};background:${pcol(p)}"></i>`).join('');
   const prt=PL.map(([p,o])=>{const q=o.t?o.v/o.t:null;return `<li class="pt"><div class="top">${plogo(p,20,120)||`<span class="dot" style="--c:${pcol(p)}"></span>${esc(p)}`}<span class="v">${sh(o.v)}</span></div>
-    <div class="meter" style="--c:${pcol(p)}"><i style="width:${Math.min(100,(q||0)*100)}%"></i>${mark(P.f)}</div>
-    <div class="bt"><span><b class="${tone(q,P.f)}">${q===null?'–':pc(q)}</b> dari target ${o.t?sh(o.t):'–'}</span><span>${a.total?pc(o.v/a.total)+' porsi':''}</span></div></li>`}).join('');
+    ${capsule(q,pcol(p))}
+    <div class="bt"><span>dari target ${o.t?sh(o.t):'–'}</span><span>${a.total?pc(o.v/a.total)+' porsi':''}</span></div></li>`}).join('');
   // peringkat
   const R=[...L].sort((x,y)=>(y.pct??-1)-(x.pct??-1)||y.v-x.v);
   const MED=['#E2AC2B','#9AA7AD','#C47A45'];
@@ -424,8 +431,8 @@ function overview(){
     const idle=L.filter(x=>PM[x.n].a).map(x=>({n:x.n,g:LS[x.n]?gap(LS[x.n],t):null})).filter(x=>x.g===null||x.g>=3).sort((p,q)=>(q.g??1e9)-(p.g??1e9));
     if(idle.length)alert=`<button type="button" class="alert" data-idle><span class="ic">!</span><span><b>${idle.length} promotor belum ada sales 3+ hari</b><span>${idle.map(x=>esc(x.n)+' '+(x.g===null?'(belum pernah)':'('+x.g+' hari)')).join(', ')}</span></span><span class="go">›</span></button>`}
   el.innerHTML=`${alert}<div class="card"><span class="lbl">Total penjualan ${BL[m-1]} ${y}</span><div class="big">${rp(a.total)}</div>
-    <div class="meter"><i style="width:${Math.min(100,(pct||0)*100)}%"></i>${mark(P.f)}</div>
-    <div class="sub"><span class="${tone(pct,P.f)}" style="font-weight:700">${pct===null?'Target belum diatur':pc(pct)+' dari target'}</span><span>${tt?rp(tt):''}</span></div>
+    ${capsule(pct,'var(--brand)','br')}
+    <div class="sub"><span>dari target toko</span><span>${tt?rp(tt):''}</span></div>
     ${info}<div class="stack">${stack}</div></div>
   <div class="card"><h2>Partner</h2><ul>${prt||'<li class="lbl">Belum ada data</li>'}</ul></div>
   <div class="card"><h2>Peringkat promotor</h2>${pod}<ul>${rk||(pod?'':'<li class="lbl">Belum ada promotor</li>')}</ul></div>`}
