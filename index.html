@@ -215,6 +215,25 @@ dialog.sheet[open]{animation:sheetUp .26s cubic-bezier(.2,.7,.3,1)}
 .pt .top .plg{margin-left:-2px}
 .pr .mn .plg{margin-top:4px}
 .pick .nm .plg,.po .nm .plg{margin-top:3px;padding:3px 6px}
+.pml{padding:2px 16px;list-style:none}
+.pm{padding:13px 0;border-top:1px solid var(--line)}.pm:first-child{border-top:0}
+.pm-row{display:flex;align-items:center;gap:12px;cursor:pointer}
+.pm .av{width:42px;height:42px}.pm .av b{font-size:16px}
+.pm-mid{flex:1;min-width:0}
+.pm-mid b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-sub{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:4px;min-width:0}
+.pm-sub .plg{padding:2px 5px;flex:none}
+.stt{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.stt i{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
+.stt.ok{--c:var(--ok)}.stt.warn{--c:var(--warn)}.stt.bad{--c:var(--bad);color:var(--bad)}
+.pm-pc{text-align:right;font-weight:800;font-size:17px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;flex:none}
+.pm-pc small{display:block;font-size:11.5px;font-weight:600;color:var(--mute);letter-spacing:0}
+.pm-pc small.ok{color:var(--ok)}
+.pm .meter{margin:10px 0 0 54px;height:4px}
+.pm-det{margin:10px 0 0 54px;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:12px;color:var(--mute);animation:fade .2s ease}
+.pm-det b{display:block;color:var(--ink);font-size:13.5px;font-variant-numeric:tabular-nums}
+.pm-row .chev2{width:14px;height:14px;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s;flex:none;margin-left:-4px}
+.pm.open .chev2{transform:rotate(180deg)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}dialog.sheet[open]{animation:none!important}.sk i,section.on,main.in section.on>*,#login .box{animation:none!important}}
 </style>
 </head>
@@ -411,21 +430,25 @@ function overview(){
   <div class="card"><h2>Partner</h2><ul>${prt||'<li class="lbl">Belum ada data</li>'}</ul></div>
   <div class="card"><h2>Peringkat promotor</h2>${pod}<ul>${rk||(pod?'':'<li class="lbl">Belum ada promotor</li>')}</ul></div>`}
 
+let openPr='';
 function promotor(){
   const el=$('#promotor');if(!loaded){el.innerHTML=`<div class="chips sk">${bar('96px',30,'border-radius:99px')}${bar('128px',30,'border-radius:99px')}</div>${SK_PR}`;return}
   const a=agg(month),LS=lastMap(),t=today();
   const L=listFor(month,a).map(x=>({...x,g:LS[x.n]?gap(LS[x.n],t):null}));
   L.sort(sortBy==='idle'?(x,y)=>(y.g===null?1e9:y.g)-(x.g===null?1e9:x.g):(x,y)=>(y.pct??-1)-(x.pct??-1));
-  const cards=L.map(x=>{const c=pcol(x.p),rest=x.t-x.v;
-    let cls,txt,sub=[];
-    if(x.g===null){cls='bad';txt='Belum pernah ada sales'}
-    else{cls=x.g<=1?'ok':x.g<=3?'warn':'bad';txt=x.g===0?'Ada sales hari ini':x.g+' hari tanpa sales';sub.push('Terakhir sales '+fmtD(LS[x.n]))}
-    const ed=emptyDays(x.n,month);if(ed!==null)sub.push(ed+' hari kosong bulan ini');
-    return `<article class="card pr" data-n="${esc(x.n)}" style="--c:${c}">${ava(x.n,c)}<div class="mn"><b>${esc(x.n)}${PM[x.n].a?'':' <span class="lbl">(nonaktif)</span>'}</b>${plogo(x.p,14,86)||`<span class="lbl">${esc(x.p)}</span>`}</div><div class="pc">${x.pct===null?'–':pc(x.pct)}</div>
-      <div class="meter"><i style="width:${Math.min(100,(x.pct||0)*100)}%"></i></div>
-      <div class="amt"><span>${x.t?rp(x.v)+' dari '+rp(x.t):rp(x.v)+' · target belum diatur'}</span>${x.t?`<span class="${rest<=0?'ok':''}">${rest>0?'Sisa '+sh(rest):'Lebih '+sh(-rest)}</span>`:''}</div>
-      <div class="st"><span class="pill ${cls}">${txt}</span><span class="lbl">${esc(sub.join(' · '))}</span></div></article>`}).join('');
-  el.innerHTML=`<div class="chips"><button type="button" class="chip${sortBy==='pct'?' on':''}" data-s="pct">Pencapaian</button><button type="button" class="chip${sortBy==='idle'?' on':''}" data-s="idle">Lama tanpa sales</button></div>${cards||'<div class="card lbl">Belum ada promotor</div>'}`}
+  const CH2='<svg class="chev2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+  const items=L.map(x=>{const c=pcol(x.p),rest=x.t-x.v,open=openPr===x.n;
+    let cls,txt;
+    if(x.g===null){cls='bad';txt='Belum ada sales'}
+    else{cls=x.g<=1?'ok':x.g<=3?'warn':'bad';txt=x.g===0?'Sales hari ini':x.g+' hr tanpa sales'}
+    const ed=emptyDays(x.n,month);
+    const det=open?`<div class="pm-det"><span>Penjualan<b>${rp(x.v)}</b></span><span>Target<b>${x.t?rp(x.t):'Belum diatur'}</b></span><span>Terakhir sales<b>${LS[x.n]?fmtD(LS[x.n]):'–'}</b></span><span>Hari kosong bulan ini<b>${ed===null?'–':ed+' hari'}</b></span></div>`:'';
+    return `<li class="pm${open?' open':''}" data-n="${esc(x.n)}">
+      <div class="pm-row" data-tg="${esc(x.n)}" role="button" tabindex="0" aria-expanded="${open}">${ava(x.n,c)}
+        <div class="pm-mid"><b>${esc(x.n)}${PM[x.n].a?'':' <span class="lbl">(nonaktif)</span>'}</b><span class="pm-sub">${plogo(x.p,12,70)||`<span class="lbl">${esc(x.p)}</span>`}<span class="stt ${cls}"><i></i>${txt}</span></span></div>
+        <div class="pm-pc">${x.pct===null?'–':pc(x.pct)}<small class="${x.t&&rest<=0?'ok':''}">${x.t?(rest>0?'Sisa '+sh(rest):'Lebih '+sh(-rest)):sh(x.v)}</small></div>${CH2}</div>
+      <div class="meter" style="--c:${c}"><i style="width:${Math.min(100,(x.pct||0)*100)}%"></i></div>${det}</li>`}).join('');
+  el.innerHTML=`<div class="chips"><button type="button" class="chip${sortBy==='pct'?' on':''}" data-s="pct">Pencapaian</button><button type="button" class="chip${sortBy==='idle'?' on':''}" data-s="idle">Lama tanpa sales</button></div>${items?`<ul class="card pml">${items}</ul>`:'<div class="card lbl">Belum ada promotor</div>'}`}
 
 const SAK='digimap_last_sa';
 const CHEV='<svg class="chev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>';
@@ -577,7 +600,9 @@ $('#overview').addEventListener('click',e=>{
   const c=$(`#promotor [data-n="${CSS.escape(r.dataset.go)}"]`);if(c)c.scrollIntoView({block:'center'})});
 $('#promotor').addEventListener('click',e=>{
   const b=e.target.closest('[data-av]');if(b){openAv(b.dataset.av);return}
-  const c=e.target.closest('[data-s]');if(c){sortBy=c.dataset.s;promotor()}});
+  const c=e.target.closest('[data-s]');if(c){sortBy=c.dataset.s;promotor();return}
+  const r=e.target.closest('[data-tg]');if(r){openPr=openPr===r.dataset.tg?'':r.dataset.tg;promotor()}});
+$('#promotor').addEventListener('keydown',e=>{const r=e.target.closest('[data-tg]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click()}});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $$('.nav button').forEach(b=>b.onclick=()=>{
   $$('.nav button').forEach(x=>x.setAttribute('aria-current',x===b));
