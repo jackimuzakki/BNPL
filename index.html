@@ -411,7 +411,6 @@ function overview(){
   // partner + target partner
   const ps={};L.forEach(x=>{const o=ps[x.p]=ps[x.p]||{v:0,t:0};o.t+=x.t});Object.keys(a.partner).forEach(p=>{(ps[p]=ps[p]||{v:0,t:0}).v=a.partner[p]});
   const PL=Object.entries(ps).sort((x,y)=>y[1].v-x[1].v);
-  const stack=PL.map(([p,o])=>`<i style="flex:${o.v||0.001};background:${pcol(p)}"></i>`).join('');
   const prt=PL.map(([p,o])=>{const q=o.t?o.v/o.t:null;return `<li class="pt"><div class="top">${plogo(p,20,120)||`<span class="dot" style="--c:${pcol(p)}"></span>${esc(p)}`}<span class="v">${sh(o.v)}</span></div>
     ${capsule(q,pcol(p))}
     <div class="bt"><span>dari target ${o.t?sh(o.t):'–'}</span><span>${a.total?pc(o.v/a.total)+' porsi':''}</span></div></li>`}).join('');
@@ -433,7 +432,7 @@ function overview(){
   el.innerHTML=`${alert}<div class="card"><span class="lbl">Total penjualan ${BL[m-1]} ${y}</span><div class="big">${rp(a.total)}</div>
     ${capsule(pct,'var(--brand)','br')}
     <div class="sub"><span>dari target toko</span><span>${tt?rp(tt):''}</span></div>
-    ${info}<div class="stack">${stack}</div></div>
+    ${info}</div>
   <div class="card"><h2>Partner</h2><ul>${prt||'<li class="lbl">Belum ada data</li>'}</ul></div>
   <div class="card"><h2>Peringkat promotor</h2>${pod}<ul>${rk||(pod?'':'<li class="lbl">Belum ada promotor</li>')}</ul></div>`}
 
