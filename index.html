@@ -240,6 +240,8 @@ dialog.sheet[open]{animation:sheetUp .26s cubic-bezier(.2,.7,.3,1)}
 @media(prefers-color-scheme:dark){.cap.br i{color:#06201F}}
 .cap.na{display:flex;align-items:center;padding-left:12px;font-size:12px;font-weight:600;color:var(--mute)}
 .pt .cap{margin:2px 0;height:16px}
+.rk .nm{grid-column:2/4}.rk .cap{grid-column:2/4;height:16px}.rk .cap.na{font-size:11px;padding-left:10px}
+.rk .cap i,
 .pt .cap i{font-size:10px;padding-right:7px;min-width:42px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}dialog.sheet[open]{animation:none!important}.sk i,section.on,main.in section.on>*,#login .box{animation:none!important}}
 </style>
@@ -420,7 +422,7 @@ function overview(){
   const MED=['#E2AC2B','#9AA7AD','#C47A45'];
   const pod=R.length>=3?`<div class="pod">${[1,0,2].map(i=>{const x=R[i],c=pcol(x.p);return `<button type="button" class="p${i+1}" data-go="${esc(x.n)}" style="--m:${MED[i]}">${i===0?'<span class="crown">👑</span>':''}<span class="av" style="--c:${c}"><b>${esc(x.n[0])}</b>${srcOf(x.n)?`<img src="${esc(srcOf(x.n))}" alt="" onerror="this.remove()">`:''}</span><span class="nm">${esc(x.n)}</span><span class="pc ${tone(x.pct,P.f)}">${x.pct===null?'–':pc(x.pct)}</span><span class="rp">${sh(x.v)}</span><span class="ped">${i+1}</span></button>`}).join('')}</div>`:'';
   const off=pod?3:0;
-  const rk=R.slice(off).map((x,j)=>{const i=j+off;return `<li><button type="button" class="rk" data-go="${esc(x.n)}"><span class="n">${i+1}</span><span class="nm"><span class="dot" style="--c:${pcol(x.p)}"></span>${esc(x.n)}<small>${sh(x.v)}</small></span><span class="pct ${tone(x.pct,P.f)}">${x.pct===null?'–':pc(x.pct)}</span><div class="meter" style="--c:${pcol(x.p)}"><i style="width:${Math.min(100,(x.pct||0)*100)}%"></i></div></button></li>`}).join('');
+  const rk=R.slice(off).map((x,j)=>{const i=j+off;return `<li><button type="button" class="rk" data-go="${esc(x.n)}"><span class="n">${i+1}</span><span class="nm"><span class="dot" style="--c:${pcol(x.p)}"></span>${esc(x.n)}<small>${sh(x.v)}</small></span>${capsule(x.pct,pcol(x.p))}</button></li>`}).join('');
   // info waktu dan kebutuhan
   let info='';
   if(P.cur&&tt){const left=P.dim-P.day,need=Math.max(0,tt-a.total),proj=a.total/P.day*P.dim;
