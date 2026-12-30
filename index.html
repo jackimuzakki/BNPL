@@ -177,7 +177,40 @@ main.in section.on>*:nth-child(4){animation-delay:.18s}
 .addb{width:100%;margin-top:12px}
 .addf{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .addf .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}.sk i,section.on,main.in section.on>*,#login .box{animation:none!important}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{position:relative;display:grid;gap:6px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:11px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt input,.chip2 input{position:absolute;opacity:0;pointer-events:none}
+.opt .oi{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--bg);color:var(--mute)}
+.opt .oi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.opt b{font-size:14px}.opt small{display:block;font-size:11.5px;color:var(--mute);line-height:1.35}
+.opt::after{content:"";position:absolute;top:11px;right:11px;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);box-sizing:border-box}
+.opt:has(input:checked){border-color:var(--brand);background:color-mix(in srgb,var(--brand) 6%,var(--card))}
+.opt:has(input:checked) .oi{background:var(--brand);color:#fff}
+.opt:has(input:checked)::after{border:5px solid var(--brand)}
+.opt:has(input:focus-visible),.chip2:has(input:focus-visible){outline:2px solid var(--brand);outline-offset:2px}
+.cw{display:flex;flex-wrap:wrap;gap:6px}
+.chip2{position:relative;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--mute);cursor:pointer}
+.chip2:has(input:checked){border-color:var(--c,var(--brand));color:var(--ink);background:color-mix(in srgb,var(--c,var(--brand)) 10%,var(--card))}
+.fld>span.fl{font-size:13px;font-weight:600}
+.pick{display:flex;align-items:center;gap:10px;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-align:left;cursor:pointer;min-height:50px}
+.pick .nm{flex:1;min-width:0;font-weight:700;font-size:15px}
+.pick .nm small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.pick svg.chev{width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mav{position:relative;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;overflow:hidden;flex:none;font-weight:800;font-size:14px}
+.mav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+dialog.sheet{margin:auto auto 0;width:100%;max-width:640px;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+dialog.sheet[open]{animation:sheetUp .26s cubic-bezier(.2,.7,.3,1)}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+.shl{padding:10px 12px 14px;max-height:72vh;overflow:auto}
+.shl .grab{width:40px;height:4px;border-radius:99px;background:var(--line);margin:0 auto 12px}
+.shl h2{font-size:16px;margin:0 6px 8px}
+.po{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:9px 8px;border-radius:12px;text-align:left;cursor:pointer;color:inherit}
+.po .nm{flex:1;min-width:0;font-weight:600;font-size:15px}
+.po .nm small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.po[aria-selected=true]{background:color-mix(in srgb,var(--brand) 9%,transparent)}
+.po .ck{width:20px;height:20px;fill:none;stroke:var(--brand);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+.po[aria-selected=true] .ck{visibility:visible}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}dialog.sheet[open]{animation:none!important}.sk i,section.on,main.in section.on>*,#login .box{animation:none!important}}
 </style>
 </head>
 <body data-t="overview" class="out">
@@ -202,7 +235,7 @@ main.in section.on>*:nth-child(4){animation-delay:.18s}
     <div class="card">
       <h2>Input penjualan</h2>
       <form id="f" class="stk" autocomplete="off">
-        <label class="fld">Promotor<select id="fs"></select></label>
+        <div class="fld"><span class="fl">Promotor</span><input type="hidden" id="fs"><button type="button" class="pick" id="fsb" aria-haspopup="dialog"></button></div>
         <label class="fld">Tanggal<input type="date" id="fd" required></label>
         <label class="fld">Penjualan (Rp)<input type="text" id="fa" inputmode="numeric" placeholder="contoh: 15.000.000" required></label>
         <button class="btn" type="submit">Simpan penjualan</button>
@@ -291,7 +324,7 @@ const dlg=$('#dlg');
 const srcOf=n=>PH[n]!==undefined?PH[n]:`foto/${encodeURIComponent(n.toLowerCase())}.jpg`;
 function ava(n,c){const f=srcOf(n);
   return `<button type="button" class="av" data-av="${esc(n)}" style="--c:${c}" aria-label="Lihat foto ${esc(n)}"><b>${esc(n[0])}</b>${f?`<img src="${esc(f)}" alt="" onerror="this.remove()">`:''}</button>`}
-function openAv(n){if(!PM[n])return;const c=pcol(PM[n].p),f=srcOf(n);
+function openAv(n){if(!PM[n])return;dlg.className='';const c=pcol(PM[n].p),f=srcOf(n);
   dlg.innerHTML=`<div class="dl"><div class="av big" style="--c:${c}"><b>${esc(n[0])}</b>${f?`<img src="${esc(f)}" alt="Foto ${esc(n)}" onerror="this.remove();var d=document.getElementById('dDel');if(d)d.hidden=true">`:''}</div><h2>${esc(n)}</h2><p class="lbl">${esc(PM[n].p)}</p><div class="acts"><button class="btn" id="dChg" type="button">Ganti foto</button><button class="btn ghost" id="dDel" type="button"${f?'':' hidden'}>Hapus foto</button><button class="btn ghost" id="dX" type="button">Tutup</button></div><input type="file" id="dFile" accept="image/*" hidden></div>`;
   $('#dX').onclick=()=>dlg.close();
   $('#dChg').onclick=()=>$('#dFile').click();
@@ -386,9 +419,25 @@ function promotor(){
       <div class="st"><span class="pill ${cls}">${txt}</span><span class="lbl">${esc(sub.join(' · '))}</span></div></article>`}).join('');
   el.innerHTML=`<div class="chips"><button type="button" class="chip${sortBy==='pct'?' on':''}" data-s="pct">Pencapaian</button><button type="button" class="chip${sortBy==='idle'?' on':''}" data-s="idle">Lama tanpa sales</button></div>${cards||'<div class="card lbl">Belum ada promotor</div>'}`}
 
+const SAK='digimap_last_sa';
+const CHEV='<svg class="chev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>';
+const CHK='<svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function mav(n){const f=srcOf(n);return `<span class="mav" style="--c:${pcol(PM[n].p)}">${esc(n[0])}${f?`<img src="${esc(f)}" alt="" onerror="this.remove()">`:''}</span>`}
+function setSA(n){$('#fs').value=n;try{localStorage.setItem(SAK,n)}catch(e){}paintFs()}
+function paintFs(){const n=$('#fs').value;
+  $('#fsb').innerHTML=n&&PM[n]?`${mav(n)}<span class="nm">${esc(n)}<small>${esc(PM[n].p)}</small></span>${CHEV}`:`<span class="nm lbl">${loaded?'Belum ada promotor aktif':'Memuat…'}</span>${CHEV}`}
+function openPick(){const act=PRO.filter(x=>x.a);if(!act.length)return;const cur=$('#fs').value;
+  dlg.className='sheet';
+  dlg.innerHTML=`<div class="shl"><div class="grab"></div><h2>Pilih promotor</h2><div role="listbox" aria-label="Promotor">${act.map(x=>`<button type="button" class="po" role="option" data-pick="${esc(x.n)}" aria-selected="${x.n===cur}">${mav(x.n)}<span class="nm">${esc(x.n)}<small>${esc(x.p)}</small></span>${CHK}</button>`).join('')}</div></div>`;
+  dlg.showModal();const s=dlg.querySelector('[aria-selected=true]')||dlg.querySelector('.po');if(s)s.focus()}
+$('#fsb').onclick=openPick;
+dlg.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){setSA(b.dataset.pick);dlg.close()}});
+dlg.addEventListener('close',()=>{dlg.className=''});
 function inputSec(){
-  const opts=PRO.filter(x=>x.a).map(x=>`<option value="${esc(x.n)}">${esc(x.n)} · ${esc(x.p)}</option>`).join('');
-  if($('#fs').dataset.k!==opts){const cur=$('#fs').value;$('#fs').innerHTML=opts;$('#fs').dataset.k=opts;if(cur&&PM[cur]&&PM[cur].a)$('#fs').value=cur}
+  let cur=$('#fs').value;
+  if(!cur||!PM[cur]||!PM[cur].a){try{cur=localStorage.getItem(SAK)||''}catch(e){cur=''}}
+  if(!cur||!PM[cur]||!PM[cur].a){const a=PRO.find(x=>x.a);cur=a?a.n:''}
+  $('#fs').value=cur;paintFs();
   const n=s=>+String(s).replace(/\D/g,'')||0;
   const r=[...rows].sort((a,b)=>b.d.localeCompare(a.d)||n(b.id)-n(a.id)).slice(0,20);
   if(!loaded){$('#rc').innerHTML=SK_LS;return}
@@ -418,7 +467,7 @@ function admin(){
     body=`<div class="card"><ul>${act.map(x=>`<li class="ln"><span class="dot" style="--c:${pcol(x.p)}"></span><span class="nm">${esc(x.n)}<small>${esc(x.p)}</small></span><button class="x" data-del="${esc(x.n)}">Hapus</button></li>`).join('')||'<li class="lbl">Belum ada promotor</li>'}</ul>
       ${addOpen==='pro'?`<form id="af" class="stk addf" autocomplete="off">
         <input type="text" id="an" placeholder="Nama promotor" maxlength="20" required>
-        <select id="ap">${parts.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}<option value="__new">+ Partner baru…</option></select>
+        <div class="fld"><span class="fl">Partner</span><div class="cw" role="radiogroup" aria-label="Partner">${parts.map((p,i)=>`<label class="chip2" style="--c:${pcol(p)}"><input type="radio" name="ap" value="${esc(p)}"${i?'':' checked'}><span class="dot" style="--c:${pcol(p)}"></span>${esc(p)}</label>`).join('')}<label class="chip2"><input type="radio" name="ap" value="__new"${parts.length?'':' checked'}>+ Partner baru</label></div></div>
         <input type="text" id="apn" placeholder="Nama partner baru" maxlength="30" ${parts.length?'hidden':''}>
         <input type="text" id="at" inputmode="numeric" placeholder="Target ${BL[m-1]} (opsional)">
         <div class="two"><button class="btn ghost" type="button" data-close>Batal</button><button class="btn" type="submit">Tambah</button></div></form>`
@@ -429,11 +478,14 @@ function admin(){
       ${addOpen==='akun'?`<form id="uf" class="stk addf" autocomplete="off">
         <input type="text" id="un" placeholder="Nama login" maxlength="24" autocapitalize="words" spellcheck="false" required>
         <input type="text" id="up" inputmode="numeric" placeholder="PIN (4–12 angka)" maxlength="12" autocomplete="off" required>
-        <select id="ur"><option value="staf">Staf: lihat data dan input penjualan</option><option value="admin">Admin: juga atur target, promotor, dan akun</option></select>
+        <div class="opts" role="radiogroup" aria-label="Peran">
+          <label class="opt"><input type="radio" name="ur" value="staf" checked><span class="oi"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg></span><span><b>Staf</b><small>Lihat data dan input penjualan</small></span></label>
+          <label class="opt"><input type="radio" name="ur" value="admin"><span class="oi"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-3 8.3-7 10-4-1.7-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span><b>Admin</b><small>Juga atur target, promotor, dan akun</small></span></label>
+        </div>
         <div class="two"><button class="btn ghost" type="button" data-close>Batal</button><button class="btn" type="submit">Tambah</button></div></form>`
       :`<button class="btn ghost addb" type="button" data-open="akun">+ Tambah akun</button>`}</div>`}
   el.innerHTML=acct+seg+body;
-  if(admTab==='promotor'&&addOpen==='pro'&&!parts.length){$('#ap').value='__new'}}
+}
 
 function render(force){
   $('#ml').textContent=BS[+month.slice(5)-1]+' '+month.slice(0,4);
@@ -446,12 +498,12 @@ async function adm(o,okMsg,apply){
   try{await post(o);if(apply)apply();addOpen='';render(true);toast(okMsg);pull()}
   catch(e){toast(e.message);$$('#admin button').forEach(b=>b.disabled=false)}}
 function addUser(){
-  const n=$('#un').value.trim().replace(/\s+/g,' '),p=$('#up').value.trim(),r=$('#ur').value;
+  const n=$('#un').value.trim().replace(/\s+/g,' '),p=$('#up').value.trim(),r=($('input[name=ur]:checked')||{}).value||'staf';
   if(!/^[A-Za-z][A-Za-z0-9 ._-]{1,23}$/.test(n)){toast('Nama 2–24 karakter, diawali huruf');return}
   if(!/^\d{4,12}$/.test(p)){toast('PIN harus 4–12 angka');return}
   if(USERS.some(u=>u.n.toLowerCase()===n.toLowerCase())){toast(n+' sudah punya akun');return}
   adm({action:'u_add',name:n,pin:p,role:r},'Akun '+n+' dibuat',()=>{USERS.push({n,role:r})})}
-function resetPin(n){
+function resetPin(n){dlg.className='';
   dlg.innerHTML=`<form class="dl" id="rpf"><h2>Reset PIN ${esc(n)}</h2><p class="lbl">PIN lama langsung tidak berlaku, dan ${esc(n)} akan keluar dari semua perangkat.</p><input type="text" id="rpp" inputmode="numeric" maxlength="12" placeholder="PIN baru (4–12 angka)" style="margin-top:12px" autocomplete="off" required><div class="acts"><button class="btn" type="submit">Simpan PIN baru</button><button class="btn ghost" type="button" id="rpx">Batal</button></div></form>`;
   $('#rpx').onclick=()=>dlg.close();
   $('#rpf').onsubmit=e=>{e.preventDefault();const p=$('#rpp').value.trim();
@@ -463,7 +515,7 @@ function saveTarget(){const t={};
   if(!Object.keys(t).length){toast('Tidak ada perubahan');return}
   adm({action:'target',month,targets:t},'Target disimpan',()=>{Object.entries(t).forEach(([n,v])=>{(TG[n]=TG[n]||{})[month]=v})})}
 function addPro(){
-  const n=$('#an').value.trim().replace(/\s+/g,' '),sel=$('#ap').value;
+  const n=$('#an').value.trim().replace(/\s+/g,' '),sel=($('input[name=ap]:checked')||{}).value||'__new';
   const p=(sel==='__new'?$('#apn').value:sel).trim().replace(/\s+/g,' '),tv=+$('#at').value.replace(/\D/g,'')||0;
   if(!/^[A-Za-z][A-Za-z ]{1,19}$/.test(n)){toast('Nama 2–20 huruf, tanpa angka atau simbol');return}
   if(!/^[A-Za-z0-9][A-Za-z0-9 .&-]{1,29}$/.test(p)){toast('Nama partner belum valid');return}
@@ -489,7 +541,7 @@ $('#admin').addEventListener('input',e=>{
   if(e.target.matches('[data-tn],#at')){const d=e.target.value.replace(/\D/g,'');e.target.value=d?ID.format(+d):''}
   if(e.target.matches('[data-tn]')){e.target.classList.toggle('chg',(+e.target.value.replace(/\D/g,'')||0)!==+e.target.dataset.old);
     $('#tsum').textContent=rp($$('[data-tn]').reduce((a,i)=>a+(+i.value.replace(/\D/g,'')||0),0))}});
-$('#admin').addEventListener('change',e=>{if(e.target.id==='ap'){$('#apn').hidden=e.target.value!=='__new'}});
+$('#admin').addEventListener('change',e=>{if(e.target.name==='ap'){const nw=e.target.value==='__new';$('#apn').hidden=!nw;if(nw)$('#apn').focus()}});
 
 /* ---------- input penjualan ---------- */
 $('#fd').value=today();
