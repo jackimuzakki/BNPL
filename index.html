@@ -363,14 +363,17 @@ const dlg=$('#dlg');
 const srcOf=n=>PH[n]!==undefined?PH[n]:`foto/${encodeURIComponent(n.toLowerCase())}.jpg`;
 function ava(n,c){const f=srcOf(n);
   return `<button type="button" class="av" data-av="${esc(n)}" style="--c:${c}" aria-label="Lihat foto ${esc(n)}"><b>${esc(n[0])}</b>${f?`<img src="${esc(f)}" alt="" onerror="this.remove()">`:''}</button>`}
-function openAv(n){if(!PM[n])return;dlg.className='';const c=pcol(PM[n].p),f=srcOf(n);
-  dlg.innerHTML=`<div class="dl"><div class="av big" style="--c:${c}"><b>${esc(n[0])}</b>${f?`<img src="${esc(f)}" alt="Foto ${esc(n)}" onerror="this.remove();var d=document.getElementById('dDel');if(d)d.hidden=true">`:''}</div><h2>${esc(n)}</h2><p class="lbl">${esc(PM[n].p)}</p><div class="acts"><button class="btn" id="dChg" type="button">Ganti foto</button><button class="btn ghost" id="dDel" type="button"${f?'':' hidden'}>Hapus foto</button><button class="btn ghost" id="dX" type="button">Tutup</button></div><input type="file" id="dFile" accept="image/*" hidden></div>`;
+/* foto hanya bisa diganti oleh akun dengan nama yang sama, atau admin */
+const canFoto=n=>!!AUTH&&(AUTH.r==='admin'||AUTH.n.trim().toLowerCase()===n.trim().toLowerCase());
+function openAv(n){if(!PM[n])return;dlg.className='';const c=pcol(PM[n].p),f=srcOf(n),ed=canFoto(n);
+  dlg.innerHTML=`<div class="dl"><div class="av big" style="--c:${c}"><b>${esc(n[0])}</b>${f?`<img src="${esc(f)}" alt="Foto ${esc(n)}" onerror="this.remove();var d=document.getElementById('dDel');if(d)d.hidden=true">`:''}</div><h2>${esc(n)}</h2><p class="lbl">${esc(PM[n].p)}</p><div class="acts">${ed?`<button class="btn" id="dChg" type="button">Ganti foto</button><button class="btn ghost" id="dDel" type="button"${f?'':' hidden'}>Hapus foto</button>`:'<p class="lbl" style="margin-bottom:4px">Foto hanya bisa diganti oleh '+esc(n)+' sendiri.</p>'}<button class="btn ghost" id="dX" type="button">Tutup</button></div>${ed?'<input type="file" id="dFile" accept="image/*" hidden>':''}</div>`;
   $('#dX').onclick=()=>dlg.close();
-  $('#dChg').onclick=()=>$('#dFile').click();
-  $('#dFile').onchange=e=>{const f=e.target.files[0];if(f)setFoto(n,f)};
-  $('#dDel').onclick=()=>{if(!confirm('Hapus foto '+n+'?'))return;putFoto(n,'');toast('Foto '+n+' dihapus')};
+  if(ed){
+    $('#dChg').onclick=()=>$('#dFile').click();
+    $('#dFile').onchange=e=>{const f=e.target.files[0];if(f)setFoto(n,f)};
+    $('#dDel').onclick=()=>{if(!confirm('Hapus foto '+n+'?'))return;putFoto(n,'');toast('Foto '+n+' dihapus')}}
   dlg.showModal()}
-function putFoto(n,d){PH[n]=d;render();dlg.close();
+function putFoto(n,d){if(!canFoto(n))return;PH[n]=d;render();dlg.close();
   sync(()=>post({action:'foto',sa:n,data:d}),()=>toast('Perubahan foto belum tersimpan di server'))}
 function setFoto(n,f){const im=new Image(),u=URL.createObjectURL(f);
   im.onload=()=>{const c=document.createElement('canvas'),z=300,m=Math.min(im.width,im.height);c.width=c.height=z;
