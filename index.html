@@ -246,12 +246,67 @@ dialog.sheet[open]{animation:sheetUp .26s cubic-bezier(.2,.7,.3,1)}
 .rk .nm{grid-column:2/4}.rk .cap{grid-column:2/4;height:16px}.rk .cap.na{font-size:11px;padding-left:10px}
 .rk .cap i,
 .pt .cap i{font-size:10px;padding-right:7px;min-width:42px}
+.ptitle,.sbrand,.lhero{display:none}
+@media(min-width:1024px){
+  :root{--side:248px}
+  body{padding-left:var(--side);padding-bottom:40px}
+  .col{max-width:1120px;padding:0 32px}
+  /* sidebar */
+  .nav{top:0;bottom:0;left:0;right:auto;width:var(--side);border-top:0;border-right:1px solid var(--line);padding:0}
+  .nav .col{flex-direction:column;align-items:stretch;gap:4px;padding:22px 14px;max-width:none;height:100%}
+  .sbrand{display:flex;align-items:center;gap:10px;padding:2px 8px 22px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+  .sbrand img{width:40px;height:40px;border-radius:10px}
+  .nav button{flex:none;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;font-size:14px;justify-items:start;text-align:left}
+  .nav button:hover{background:var(--bg)}
+  .nav button[aria-current=true]{background:color-mix(in srgb,var(--brand) 11%,transparent)}
+  .nav svg{width:21px;height:21px}
+  /* header */
+  .hd .brand{display:none}
+  .ptitle{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em}
+  .hd .col{padding-top:26px;padding-bottom:16px}
+  .toast{bottom:28px;left:calc(50% + var(--side)/2)}
+  /* overview: dua kolom */
+  #overview.on{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start;gap:16px}
+  #overview .alert{grid-column:1/-1}
+  #overview .c-tot{grid-column:1}
+  #overview .c-prt{grid-column:1}
+  #overview.on{grid-auto-flow:dense}
+  #overview .c-rk{grid-column:2;grid-row:span 2;position:sticky;top:96px}
+  #overview .c-tot .big{font-size:40px}
+  /* promotor: daftar dua kolom */
+  #promotor.on{gap:14px}
+  .pml{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;padding:6px 22px}
+  .pml .pm:nth-child(2){border-top:0}
+  .pm-row:hover .pm-mid b{color:var(--brand)}
+  /* input: dua kolom */
+  #input.on{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start;gap:16px}
+  #input .card:first-child{position:sticky;top:96px}
+  /* admin: lebih sempit agar nyaman dibaca */
+  #admin.on{max-width:760px}
+  /* hover */
+  button.rk,.alert,.pod button{transition:background .15s}
+  button.rk:hover{background:var(--bg);border-radius:10px}
+  .card{border-radius:18px}
+  dialog.sheet{margin:auto;border-radius:20px;max-width:440px}
+  dialog.sheet .grab{display:none}
+  /* login: layar dibelah dua */
+  #login{grid-template-columns:1fr 1fr;padding:0;place-items:stretch}
+  .lhero{display:flex;flex-direction:column;justify-content:center;padding:64px;color:#fff;background:radial-gradient(80% 60% at 20% 20%,#1FA39A 0%,transparent 70%),radial-gradient(70% 60% at 90% 90%,#4B3FB8 0%,transparent 70%),#0E5C5C}
+  .lhero img{width:84px;height:84px;border-radius:20px;margin-bottom:28px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+  .lhero span{font-size:16px;font-weight:600;opacity:.8}
+  .lhero b{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+  .lhero p{font-size:17px;opacity:.85;max-width:380px;margin-top:16px;line-height:1.5}
+  #login .box{place-self:center;width:min(380px,80%)}
+  #login .box .lg img,#login .box .lg span,#login .box .lg h1{display:none}
+  #login .box .lg{justify-items:start;text-align:left}
+  #login .box::before{content:"Masuk";font-size:30px;font-weight:800;letter-spacing:-.02em;margin-bottom:-6px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}dialog.sheet[open]{animation:none!important}.sk i,section.on,main.in section.on>*,#login .box{animation:none!important}}
 </style>
 </head>
 <body data-t="overview" class="out">
 <div id="busy" aria-hidden="true"></div>
-<div id="login"><form class="box" id="lf" autocomplete="on">
+<div id="login"><div class="lhero" aria-hidden="true"><img src="logo.svg" alt=""><span>Digimap</span><b>Promotor Portal</b><p>Pantau penjualan, target, dan performa promotor setiap hari.</p></div><form class="box" id="lf" autocomplete="on">
   <div class="lg"><img src="logo.svg" alt=""><span class="lbl">Digimap</span><h1>Promotor Portal</h1><p class="lbl">Masuk dengan nama dan PIN dari admin</p></div>
   <label class="fld">Nama<input type="text" id="ln" autocomplete="username" autocapitalize="words" spellcheck="false" required></label>
   <label class="fld">PIN<input type="password" id="lp" inputmode="numeric" autocomplete="current-password" required></label>
@@ -259,6 +314,7 @@ dialog.sheet[open]{animation:sheetUp .26s cubic-bezier(.2,.7,.3,1)}
   <button class="btn" type="submit">Masuk</button>
 </form></div>
 <header class="hd"><div class="col">
+  <h1 class="ptitle" id="pt">Overview</h1>
   <div class="brand"><img src="logo.svg" alt="" width="36" height="36"><div class="ttl"><small>Digimap</small><b>Promotor Portal</b></div></div>
   <div class="mon"><button id="mp" type="button" aria-label="Bulan sebelumnya">‹</button><span id="ml"></span><button id="mn" type="button" aria-label="Bulan berikutnya">›</button></div>
 </div></header>
@@ -286,6 +342,7 @@ dialog.sheet[open]{animation:sheetUp .26s cubic-bezier(.2,.7,.3,1)}
 </main>
 
 <nav class="nav" aria-label="Menu utama"><div class="col">
+  <div class="sbrand"><img src="logo.svg" alt="" width="40" height="40"><div class="ttl"><small>Digimap</small><b>Promotor Portal</b></div></div>
   <button type="button" data-t="overview" aria-current="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Overview</button>
   <button type="button" data-t="promotor" aria-current="false"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.6 0 4.5 2 4.5 5"/></svg>Promotor</button>
   <button type="button" data-t="input" aria-current="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Input</button>
@@ -438,12 +495,12 @@ function overview(){
   if(P.cur){const LS=lastMap(),t=today();
     const idle=L.filter(x=>PM[x.n].a).map(x=>({n:x.n,g:LS[x.n]?gap(LS[x.n],t):null})).filter(x=>x.g===null||x.g>=3).sort((p,q)=>(q.g??1e9)-(p.g??1e9));
     if(idle.length)alert=`<button type="button" class="alert" data-idle><span class="ic">!</span><span><b>${idle.length} promotor belum ada sales 3+ hari</b><span>${idle.map(x=>esc(x.n)+' '+(x.g===null?'(belum pernah)':'('+x.g+' hari)')).join(', ')}</span></span><span class="go">›</span></button>`}
-  el.innerHTML=`${alert}<div class="card"><span class="lbl">Total penjualan ${BL[m-1]} ${y}</span><div class="big">${rp(a.total)}</div>
+  el.innerHTML=`${alert}<div class="card c-tot"><span class="lbl">Total penjualan ${BL[m-1]} ${y}</span><div class="big">${rp(a.total)}</div>
     ${capsule(pct,'var(--brand)','br')}
     <div class="sub"><span>dari target toko</span><span>${tt?rp(tt):''}</span></div>
     ${info}</div>
-  <div class="card"><h2>Partner</h2><ul>${prt||'<li class="lbl">Belum ada data</li>'}</ul></div>
-  <div class="card"><h2>Peringkat promotor</h2>${pod}<ul>${rk||(pod?'':'<li class="lbl">Belum ada promotor</li>')}</ul></div>`}
+  <div class="card c-prt"><h2>Partner</h2><ul>${prt||'<li class="lbl">Belum ada data</li>'}</ul></div>
+  <div class="card c-rk"><h2>Peringkat promotor</h2>${pod}<ul>${rk||(pod?'':'<li class="lbl">Belum ada promotor</li>')}</ul></div>`}
 
 let openPr='';
 function promotor(){
@@ -498,7 +555,7 @@ function inputSec(){
 
 const IC_ADM='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Admin';
 const IC_ACC='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>Akun';
-function applyRole(){$('#navA').innerHTML=AUTH&&AUTH.r==='admin'?IC_ADM:IC_ACC}
+function applyRole(){$('#navA').innerHTML=AUTH&&AUTH.r==='admin'?IC_ADM:IC_ACC;if(document.body.dataset.t==='admin')$('#pt').textContent=$('#navA').textContent.trim()}
 let admTab='target',addOpen='';
 function admin(){
   const el=$('#admin');if(!AUTH){el.innerHTML='';return}
@@ -629,7 +686,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $$('.nav button').forEach(b=>b.onclick=()=>{
   $$('.nav button').forEach(x=>x.setAttribute('aria-current',x===b));
   $$('main section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
-  document.body.dataset.t=b.dataset.t;scrollTo(0,0)});
+  document.body.dataset.t=b.dataset.t;$('#pt').textContent=b.textContent.trim();scrollTo(0,0)});
 function step(d){const[y,m]=month.split('-').map(Number),n=new Date(y,m-1+d,1);
   month=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0');render(true)}
 $('#mp').onclick=()=>step(-1);$('#mn').onclick=()=>step(1);
