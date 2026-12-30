@@ -216,6 +216,9 @@ dialog.sheet[open]{animation:sheetUp .26s cubic-bezier(.2,.7,.3,1)}
 .pr .mn .plg{margin-top:4px}
 .pick .nm .plg,.po .nm .plg{margin-top:3px;padding:3px 6px}
 .pml{padding:2px 16px;list-style:none}
+.dlt{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px;white-space:nowrap}
+.dlt.up{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.dlt.dn{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
 .pm{padding:13px 0;border-top:1px solid var(--line)}.pm:first-child{border-top:0}
 .pm-row{display:flex;align-items:center;gap:12px;cursor:pointer}
 .pm .av{width:42px;height:42px}.pm .av b{font-size:16px}
@@ -444,17 +447,24 @@ function promotor(){
   const el=$('#promotor');if(!loaded){el.innerHTML=`<div class="chips sk">${bar('96px',30,'border-radius:99px')}${bar('128px',30,'border-radius:99px')}</div>${SK_PR}`;return}
   const a=agg(month),LS=lastMap(),t=today();
   const L=listFor(month,a).map(x=>({...x,g:LS[x.n]?gap(LS[x.n],t):null}));
+  // banding bulan lalu: tanggal 1 sampai tanggal yang sama (bulan berjalan) atau sebulan penuh
+  const [yy,mm]=month.split('-').map(Number),PP=paceOf(month),fut=month>t.slice(0,7);
+  const pd=new Date(yy,mm-2,1),pmo=pd.getFullYear()+'-'+String(pd.getMonth()+1).padStart(2,'0'),pdim=new Date(yy,mm-1,0).getDate();
+  const upto=PP.cur?Math.min(PP.day,pdim):pdim,uptoS=pmo+'-'+String(upto).padStart(2,'0'),PB=BS[pd.getMonth()];
+  const prv={},prvF={};rows.forEach(r=>{if(r.d.startsWith(pmo)){prvF[r.sa]=(prvF[r.sa]||0)+r.amt;if(r.d<=uptoS)prv[r.sa]=(prv[r.sa]||0)+r.amt}});
   L.sort(sortBy==='idle'?(x,y)=>(y.g===null?1e9:y.g)-(x.g===null?1e9:x.g):(x,y)=>(y.pct??-1)-(x.pct??-1));
   const CH2='<svg class="chev2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
   const items=L.map(x=>{const c=pcol(x.p),rest=x.t-x.v,open=openPr===x.n;
     let cls,txt;
     if(x.g===null){cls='bad';txt='Belum ada sales'}
     else{cls=x.g<=1?'ok':x.g<=3?'warn':'bad';txt=x.g===0?'Sales hari ini':x.g+' hr tanpa sales'}
-    const ed=emptyDays(x.n,month);
-    const det=open?`<div class="pm-det"><span>Penjualan<b>${rp(x.v)}</b></span><span>Target<b>${x.t?rp(x.t):'Belum diatur'}</b></span><span>Terakhir sales<b>${LS[x.n]?fmtD(LS[x.n]):'–'}</b></span><span>Hari kosong bulan ini<b>${ed===null?'–':ed+' hari'}</b></span></div>`:'';
+    const ed=emptyDays(x.n,month),pv=prv[x.n]||0;
+    let dlt='';if(!fut&&pv){const d=(x.v-pv)/pv;dlt=`<span class="dlt ${d>=0?'up':'dn'}" title="Dibanding ${PB}${PP.cur?' tgl 1–'+upto:''}">${d>=0?'▲':'▼'} ${Math.abs(d*100).toFixed(0)}% vs ${PB}</span>`}
+    const pdet=fut?'':(PP.cur?`<span>${PB} tgl 1–${upto}<b>${rp(pv)}</b></span><span>Total ${PB}<b>${rp(prvF[x.n]||0)}</b></span>`:`<span>Total ${PB}<b>${rp(prvF[x.n]||0)}</b></span><span></span>`);
+    const det=open?`<div class="pm-det"><span>Penjualan<b>${rp(x.v)}</b></span><span>Target<b>${x.t?rp(x.t):'Belum diatur'}</b></span>${pdet}<span>Terakhir sales<b>${LS[x.n]?fmtD(LS[x.n]):'–'}</b></span><span>Hari kosong bulan ini<b>${ed===null?'–':ed+' hari'}</b></span></div>`:'';
     return `<li class="pm${open?' open':''}" data-n="${esc(x.n)}">
       <div class="pm-row" data-tg="${esc(x.n)}" role="button" tabindex="0" aria-expanded="${open}">${ava(x.n,c)}
-        <div class="pm-mid"><b>${esc(x.n)}${PM[x.n].a?'':' <span class="lbl">(nonaktif)</span>'}</b><span class="pm-sub">${plogo(x.p,12,70)||`<span class="lbl">${esc(x.p)}</span>`}<span class="stt ${cls}"><i></i>${txt}</span></span></div>
+        <div class="pm-mid"><b>${esc(x.n)}${PM[x.n].a?'':' <span class="lbl">(nonaktif)</span>'}</b><span class="pm-sub">${plogo(x.p,12,70)||`<span class="lbl">${esc(x.p)}</span>`}<span class="stt ${cls}"><i></i>${txt}</span>${dlt}</span></div>
         <div class="pm-pc">${x.pct===null?'–':pc(x.pct)}<small class="${x.t&&rest<=0?'ok':''}">${x.t?(rest>0?'Sisa '+sh(rest):'Lebih '+sh(-rest)):sh(x.v)}</small></div>${CH2}</div>
       <div class="meter" style="--c:${c}"><i style="width:${Math.min(100,(x.pct||0)*100)}%"></i></div>${det}</li>`}).join('');
   el.innerHTML=`<div class="chips"><button type="button" class="chip${sortBy==='pct'?' on':''}" data-s="pct">Pencapaian</button><button type="button" class="chip${sortBy==='idle'?' on':''}" data-s="idle">Lama tanpa sales</button></div>${items?`<ul class="card pml">${items}</ul>`:'<div class="card lbl">Belum ada promotor</div>'}`}
