@@ -159,6 +159,24 @@ main.in section.on>*:nth-child(4){animation-delay:.18s}
 #ld .pct{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--brand)}
 #ld .meter{height:8px}#ld .meter i{transition:width .2s linear}
 #ld.err .pct,#ld.err .meter{display:none}#ld.err #ldh{color:var(--bad)}
+.me.card{padding:12px 14px}.me .ic{width:38px;height:38px;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--line);border-radius:12px;padding:4px}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 4px;font-size:13px;font-weight:700;color:var(--mute);cursor:pointer}
+.seg button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.seg small{font-weight:600;opacity:.7;margin-left:3px}
+.ah{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+.ah h2{margin:0}
+.tr{display:grid;grid-template-columns:1fr minmax(120px,46%);gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.tr:first-of-type{border-top:0}
+.tr .nm{font-weight:600;font-size:14px;min-width:0}
+.tr .nm small{display:flex;align-items:center;gap:5px;font-weight:500;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr input{padding:8px 10px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.tr input.chg{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 6%,var(--card))}
+.sum{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding:10px 0 12px;border-top:1px solid var(--line);margin-top:4px}
+.sum b{color:var(--ink);font-variant-numeric:tabular-nums}
+.addb{width:100%;margin-top:12px}
+.addf{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.addf .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.sk i,section.on,main.in section.on>*,#login .box{animation:none!important}}
 </style>
 </head>
@@ -379,30 +397,43 @@ function inputSec(){
 const IC_ADM='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Admin';
 const IC_ACC='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>Akun';
 function applyRole(){$('#navA').innerHTML=AUTH&&AUTH.r==='admin'?IC_ADM:IC_ACC}
+let admTab='target',addOpen='';
 function admin(){
   const el=$('#admin');if(!AUTH){el.innerHTML='';return}
   const isA=AUTH.r==='admin',[y,m]=month.split('-').map(Number);
-  const acct=`<div class="card me"><span class="ic">${esc(AUTH.n[0])}</span><span class="nm">${esc(AUTH.n)}<small>Masuk sebagai ${isA?'admin':'staf'}</small></span><button class="btn ghost" id="out" type="button" style="padding:8px 14px;font-size:13px">Keluar</button></div>`;
+  const acct=`<div class="card me"><span class="ic">${esc(AUTH.n[0])}</span><span class="nm">${esc(AUTH.n)}<small>Masuk sebagai ${isA?'admin':'staf'}</small></span><button class="btn ghost" id="out" type="button" style="padding:7px 14px;font-size:13px">Keluar</button></div>`;
   if(!isA){el.innerHTML=acct+'<p class="lbl" style="padding:0 4px">Lupa PIN atau mau ganti PIN? Hubungi admin.</p>';return}
   const act=PRO.filter(x=>x.a),parts=[...new Set(act.map(x=>x.p))];
-  const us=USERS.map(u=>`<li class="ln"><span class="nm">${esc(u.n)}<small>${u.main?'Admin utama':u.role==='admin'?'Admin':'Staf'}</small></span>${u.main?'':`<button class="x b" data-rp="${esc(u.n)}">Reset PIN</button><button class="x" data-ud="${esc(u.n)}">Hapus</button>`}</li>`).join('');
-  el.innerHTML=`${acct}
-  <div class="card"><h2>Target ${BL[m-1]} ${y}</h2><p class="lbl" style="margin-bottom:12px">Berlaku mulai bulan ini sampai kamu mengubahnya lagi. Ganti bulan lewat tombol di atas.</p>
-    <form id="tf" class="stk">${act.map(x=>{const v=tgt(x.n,month);return `<label class="fld"><span>${esc(x.n)} <span class="lbl">${esc(x.p)}</span></span><input type="text" inputmode="numeric" data-tn="${esc(x.n)}" data-old="${v}" value="${v?ID.format(v):''}" placeholder="0"></label>`}).join('')||'<p class="lbl">Belum ada promotor aktif.</p>'}<button class="btn" type="submit">Simpan target</button></form></div>
-  <div class="card"><h2>Promotor aktif</h2><ul>${act.map(x=>`<li class="ln"><span class="dot" style="--c:${pcol(x.p)}"></span><span class="nm">${esc(x.n)}<small>${esc(x.p)}</small></span><button class="x" data-del="${esc(x.n)}">Hapus</button></li>`).join('')||'<li class="lbl">Kosong</li>'}</ul></div>
-  <div class="card"><h2>Tambah promotor</h2><form id="af" class="stk" autocomplete="off">
-    <input type="text" id="an" placeholder="Nama promotor" maxlength="20" required>
-    <select id="ap">${parts.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}<option value="__new">+ Partner baru…</option></select>
-    <input type="text" id="apn" placeholder="Nama partner baru" maxlength="30" ${parts.length?'hidden':''}>
-    <input type="text" id="at" inputmode="numeric" placeholder="Target ${BL[m-1]} (opsional)">
-    <button class="btn" type="submit">Tambah promotor</button></form></div>
-  <div class="card"><h2>Akun pengguna</h2><p class="lbl" style="margin-bottom:10px">Hanya nama di daftar ini yang bisa masuk ke web.</p><ul>${us||SK_LS}</ul></div>
-  <div class="card"><h2>Tambah akun</h2><form id="uf" class="stk" autocomplete="off">
-    <input type="text" id="un" placeholder="Nama login" maxlength="24" autocapitalize="words" spellcheck="false" required>
-    <input type="text" id="up" inputmode="numeric" placeholder="PIN (4–12 angka)" maxlength="12" autocomplete="off" required>
-    <select id="ur"><option value="staf">Staf: lihat data dan input penjualan</option><option value="admin">Admin: juga atur target, promotor, dan akun</option></select>
-    <button class="btn" type="submit">Tambah akun</button></form></div>`;
-  if(!parts.length){$('#ap').value='__new'}}
+  const tabs=[['target','Target',''],['promotor','Promotor',act.length],['akun','Akun',USERS.length||'']];
+  const seg=`<div class="seg" role="tablist">${tabs.map(([k,l,c])=>`<button type="button" role="tab" data-at="${k}" aria-selected="${admTab===k}">${l}${c!==''?`<small>${c}</small>`:''}</button>`).join('')}</div>`;
+  let body='';
+  if(admTab==='target'){
+    const tot=act.reduce((a,x)=>a+tgt(x.n,month),0);
+    body=`<div class="card"><div class="ah"><h2>Target ${BS[m-1]} ${y}</h2><span class="lbl">Ganti bulan di atas</span></div>
+      <form id="tf">${act.map(x=>{const v=tgt(x.n,month);return `<label class="tr"><span class="nm">${esc(x.n)}<small><span class="dot" style="--c:${pcol(x.p)}"></span>${esc(x.p)}</small></span><input type="text" inputmode="numeric" data-tn="${esc(x.n)}" data-old="${v}" value="${v?ID.format(v):''}" placeholder="0" aria-label="Target ${esc(x.n)}"></label>`}).join('')||'<p class="lbl">Belum ada promotor aktif.</p>'}
+      <div class="sum"><span>Total target toko</span><b id="tsum">${rp(tot)}</b></div>
+      <button class="btn" type="submit" style="width:100%">Simpan target</button></form>
+      <p class="lbl" style="margin-top:10px">Berlaku mulai bulan ini sampai diubah lagi.</p></div>`}
+  else if(admTab==='promotor'){
+    body=`<div class="card"><ul>${act.map(x=>`<li class="ln"><span class="dot" style="--c:${pcol(x.p)}"></span><span class="nm">${esc(x.n)}<small>${esc(x.p)}</small></span><button class="x" data-del="${esc(x.n)}">Hapus</button></li>`).join('')||'<li class="lbl">Belum ada promotor</li>'}</ul>
+      ${addOpen==='pro'?`<form id="af" class="stk addf" autocomplete="off">
+        <input type="text" id="an" placeholder="Nama promotor" maxlength="20" required>
+        <select id="ap">${parts.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}<option value="__new">+ Partner baru…</option></select>
+        <input type="text" id="apn" placeholder="Nama partner baru" maxlength="30" ${parts.length?'hidden':''}>
+        <input type="text" id="at" inputmode="numeric" placeholder="Target ${BL[m-1]} (opsional)">
+        <div class="two"><button class="btn ghost" type="button" data-close>Batal</button><button class="btn" type="submit">Tambah</button></div></form>`
+      :`<button class="btn ghost addb" type="button" data-open="pro">+ Tambah promotor</button>`}</div>`}
+  else{
+    const us=USERS.map(u=>`<li class="ln"><span class="nm">${esc(u.n)}<small>${u.main?'Admin utama':u.role==='admin'?'Admin':'Staf'}</small></span>${u.main?'':`<button class="x b" data-rp="${esc(u.n)}">Reset PIN</button><button class="x" data-ud="${esc(u.n)}">Hapus</button>`}</li>`).join('');
+    body=`<div class="card"><p class="lbl" style="margin-bottom:8px">Hanya nama di daftar ini yang bisa masuk ke web.</p><ul>${us||SK_LS}</ul>
+      ${addOpen==='akun'?`<form id="uf" class="stk addf" autocomplete="off">
+        <input type="text" id="un" placeholder="Nama login" maxlength="24" autocapitalize="words" spellcheck="false" required>
+        <input type="text" id="up" inputmode="numeric" placeholder="PIN (4–12 angka)" maxlength="12" autocomplete="off" required>
+        <select id="ur"><option value="staf">Staf: lihat data dan input penjualan</option><option value="admin">Admin: juga atur target, promotor, dan akun</option></select>
+        <div class="two"><button class="btn ghost" type="button" data-close>Batal</button><button class="btn" type="submit">Tambah</button></div></form>`
+      :`<button class="btn ghost addb" type="button" data-open="akun">+ Tambah akun</button>`}</div>`}
+  el.innerHTML=acct+seg+body;
+  if(admTab==='promotor'&&addOpen==='pro'&&!parts.length){$('#ap').value='__new'}}
 
 function render(force){
   $('#ml').textContent=BS[+month.slice(5)-1]+' '+month.slice(0,4);
@@ -412,7 +443,7 @@ function render(force){
 /* ---------- aksi admin ---------- */
 async function adm(o,okMsg,apply){
   $$('#admin button').forEach(b=>b.disabled=true);
-  try{await post(o);if(apply)apply();render(true);toast(okMsg);pull()}
+  try{await post(o);if(apply)apply();addOpen='';render(true);toast(okMsg);pull()}
   catch(e){toast(e.message);$$('#admin button').forEach(b=>b.disabled=false)}}
 function addUser(){
   const n=$('#un').value.trim().replace(/\s+/g,' '),p=$('#up').value.trim(),r=$('#ur').value;
@@ -443,6 +474,9 @@ function addPro(){
 
 $('#admin').addEventListener('submit',e=>{e.preventDefault();({tf:saveTarget,af:addPro,uf:addUser})[e.target.id]?.()});
 $('#admin').addEventListener('click',e=>{
+  const at=e.target.closest('[data-at]');if(at){admTab=at.dataset.at;addOpen='';admin();return}
+  const op=e.target.closest('[data-open]');if(op){addOpen=op.dataset.open;admin();const f=$('#admin form input');if(f)f.focus();return}
+  if(e.target.closest('[data-close]')){addOpen='';admin();return}
   if(e.target.id==='out'){if(!confirm('Keluar dari akun ini?'))return;post({action:'logout'}).catch(()=>{});signOut();return}
   const rp=e.target.closest('[data-rp]');if(rp){resetPin(rp.dataset.rp);return}
   const ud=e.target.closest('[data-ud]');if(ud){const n=ud.dataset.ud;
@@ -452,7 +486,9 @@ $('#admin').addEventListener('click',e=>{
   if(!confirm(`Hapus ${n} dari daftar promotor? Riwayat penjualannya tetap tersimpan.`))return;
   adm({action:'p_del',name:n},n+' dihapus',()=>{PM[n].a=false;PRO.forEach(x=>{if(x.n===n)x.a=false})})});
 $('#admin').addEventListener('input',e=>{
-  if(e.target.matches('[data-tn],#at')){const d=e.target.value.replace(/\D/g,'');e.target.value=d?ID.format(+d):''}});
+  if(e.target.matches('[data-tn],#at')){const d=e.target.value.replace(/\D/g,'');e.target.value=d?ID.format(+d):''}
+  if(e.target.matches('[data-tn]')){e.target.classList.toggle('chg',(+e.target.value.replace(/\D/g,'')||0)!==+e.target.dataset.old);
+    $('#tsum').textContent=rp($$('[data-tn]').reduce((a,i)=>a+(+i.value.replace(/\D/g,'')||0),0))}});
 $('#admin').addEventListener('change',e=>{if(e.target.id==='ap'){$('#apn').hidden=e.target.value!=='__new'}});
 
 /* ---------- input penjualan ---------- */
