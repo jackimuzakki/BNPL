@@ -210,6 +210,11 @@ dialog.sheet[open]{animation:sheetUp .26s cubic-bezier(.2,.7,.3,1)}
 .po[aria-selected=true]{background:color-mix(in srgb,var(--brand) 9%,transparent)}
 .po .ck{width:20px;height:20px;fill:none;stroke:var(--brand);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
 .po[aria-selected=true] .ck{visibility:visible}
+.plg{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:6px;padding:3px 6px;border:1px solid var(--line);line-height:0;vertical-align:middle}
+.plg img{display:block;height:var(--h);width:auto;max-width:var(--w);object-fit:contain}
+.pt .top .plg{margin-left:-2px}
+.pr .mn .plg{margin-top:4px}
+.pick .nm .plg,.po .nm .plg{margin-top:3px;padding:3px 6px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}dialog.sheet[open]{animation:none!important}.sk i,section.on,main.in section.on>*,#login .box{animation:none!important}}
 </style>
 </head>
@@ -265,6 +270,9 @@ const SHEET_URL='https://script.google.com/macros/s/AKfycbzP10pDfToTz-FidLdjbFdT
 
 const FIX={'Home Credit Indonesia':'#D9485B','Indodana':'#2F6FDE','Akulaku':'#E8821A','Kredivo':'#7B4FD1'};
 const PAL=['#0E8A7D','#B45309','#4D7C0F','#BE185D','#0369A1','#7C3AED'];
+/* logo partner; k = penyesuaian ukuran supaya bobot visual tiap logo seimbang */
+const LOGO={'Home Credit Indonesia':{f:'partner/homecredit.png',k:1.3},'Kredivo':{f:'partner/kredivo.png',k:1.25},'Indodana':{f:'partner/indodana.png',k:.82},'Akulaku':{f:'partner/akulaku.png',k:1}};
+const plogo=(p,h,w)=>{const L=LOGO[p];return L?`<span class="plg" style="--h:${(h*L.k).toFixed(1)}px;--w:${w}px"><img src="${L.f}" alt="${esc(p)}" title="${esc(p)}"></span>`:''};
 const pcol=p=>FIX[p]||PAL[[...p].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length];
 const BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const BS=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -378,7 +386,7 @@ function overview(){
   const ps={};L.forEach(x=>{const o=ps[x.p]=ps[x.p]||{v:0,t:0};o.t+=x.t});Object.keys(a.partner).forEach(p=>{(ps[p]=ps[p]||{v:0,t:0}).v=a.partner[p]});
   const PL=Object.entries(ps).sort((x,y)=>y[1].v-x[1].v);
   const stack=PL.map(([p,o])=>`<i style="flex:${o.v||0.001};background:${pcol(p)}"></i>`).join('');
-  const prt=PL.map(([p,o])=>{const q=o.t?o.v/o.t:null;return `<li class="pt"><div class="top"><span class="dot" style="--c:${pcol(p)}"></span>${esc(p)}<span class="v">${sh(o.v)}</span></div>
+  const prt=PL.map(([p,o])=>{const q=o.t?o.v/o.t:null;return `<li class="pt"><div class="top">${plogo(p,20,120)||`<span class="dot" style="--c:${pcol(p)}"></span>${esc(p)}`}<span class="v">${sh(o.v)}</span></div>
     <div class="meter" style="--c:${pcol(p)}"><i style="width:${Math.min(100,(q||0)*100)}%"></i>${mark(P.f)}</div>
     <div class="bt"><span><b class="${tone(q,P.f)}">${q===null?'–':pc(q)}</b> dari target ${o.t?sh(o.t):'–'}</span><span>${a.total?pc(o.v/a.total)+' porsi':''}</span></div></li>`}).join('');
   // peringkat
@@ -413,7 +421,7 @@ function promotor(){
     if(x.g===null){cls='bad';txt='Belum pernah ada sales'}
     else{cls=x.g<=1?'ok':x.g<=3?'warn':'bad';txt=x.g===0?'Ada sales hari ini':x.g+' hari tanpa sales';sub.push('Terakhir sales '+fmtD(LS[x.n]))}
     const ed=emptyDays(x.n,month);if(ed!==null)sub.push(ed+' hari kosong bulan ini');
-    return `<article class="card pr" data-n="${esc(x.n)}" style="--c:${c}">${ava(x.n,c)}<div class="mn"><b>${esc(x.n)}${PM[x.n].a?'':' <span class="lbl">(nonaktif)</span>'}</b><span class="lbl">${esc(x.p)}</span></div><div class="pc">${x.pct===null?'–':pc(x.pct)}</div>
+    return `<article class="card pr" data-n="${esc(x.n)}" style="--c:${c}">${ava(x.n,c)}<div class="mn"><b>${esc(x.n)}${PM[x.n].a?'':' <span class="lbl">(nonaktif)</span>'}</b>${plogo(x.p,14,86)||`<span class="lbl">${esc(x.p)}</span>`}</div><div class="pc">${x.pct===null?'–':pc(x.pct)}</div>
       <div class="meter"><i style="width:${Math.min(100,(x.pct||0)*100)}%"></i></div>
       <div class="amt"><span>${x.t?rp(x.v)+' dari '+rp(x.t):rp(x.v)+' · target belum diatur'}</span>${x.t?`<span class="${rest<=0?'ok':''}">${rest>0?'Sisa '+sh(rest):'Lebih '+sh(-rest)}</span>`:''}</div>
       <div class="st"><span class="pill ${cls}">${txt}</span><span class="lbl">${esc(sub.join(' · '))}</span></div></article>`}).join('');
@@ -425,10 +433,10 @@ const CHK='<svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/
 function mav(n){const f=srcOf(n);return `<span class="mav" style="--c:${pcol(PM[n].p)}">${esc(n[0])}${f?`<img src="${esc(f)}" alt="" onerror="this.remove()">`:''}</span>`}
 function setSA(n){$('#fs').value=n;try{localStorage.setItem(SAK,n)}catch(e){}paintFs()}
 function paintFs(){const n=$('#fs').value;
-  $('#fsb').innerHTML=n&&PM[n]?`${mav(n)}<span class="nm">${esc(n)}<small>${esc(PM[n].p)}</small></span>${CHEV}`:`<span class="nm lbl">${loaded?'Belum ada promotor aktif':'Memuat…'}</span>${CHEV}`}
+  $('#fsb').innerHTML=n&&PM[n]?`${mav(n)}<span class="nm">${esc(n)}${plogo(PM[n].p,14,80)?'<br>'+plogo(PM[n].p,14,80):`<small>${esc(PM[n].p)}</small>`}</span>${CHEV}`:`<span class="nm lbl">${loaded?'Belum ada promotor aktif':'Memuat…'}</span>${CHEV}`}
 function openPick(){const act=PRO.filter(x=>x.a);if(!act.length)return;const cur=$('#fs').value;
   dlg.className='sheet';
-  dlg.innerHTML=`<div class="shl"><div class="grab"></div><h2>Pilih promotor</h2><div role="listbox" aria-label="Promotor">${act.map(x=>`<button type="button" class="po" role="option" data-pick="${esc(x.n)}" aria-selected="${x.n===cur}">${mav(x.n)}<span class="nm">${esc(x.n)}<small>${esc(x.p)}</small></span>${CHK}</button>`).join('')}</div></div>`;
+  dlg.innerHTML=`<div class="shl"><div class="grab"></div><h2>Pilih promotor</h2><div role="listbox" aria-label="Promotor">${act.map(x=>`<button type="button" class="po" role="option" data-pick="${esc(x.n)}" aria-selected="${x.n===cur}">${mav(x.n)}<span class="nm">${esc(x.n)}${plogo(x.p,14,80)?'<br>'+plogo(x.p,14,80):`<small>${esc(x.p)}</small>`}</span>${CHK}</button>`).join('')}</div></div>`;
   dlg.showModal();const s=dlg.querySelector('[aria-selected=true]')||dlg.querySelector('.po');if(s)s.focus()}
 $('#fsb').onclick=openPick;
 dlg.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){setSA(b.dataset.pick);dlg.close()}});
